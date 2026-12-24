@@ -83,7 +83,8 @@ node --no-warnings --test tests/unit/*.test.js tests/integration/*.test.js
 
 The analytics notebook and exported datasets are shared on Google Drive:
 
-- **Google Drive Analytics Folder:** [Open Analytics Folder](https://drive.google.com/drive/folders/1VQY5wuR4RkPFwxnDJZUsRqE7c7acfTBR?usp=drive_link)
+1. **Google Drive Analytics Folder:** [https://drive.google.com/drive/folders/1VQY5wuR4RkPFwxnDJZUsRqE7c7acfTBR?usp=drive_link](https://drive.google.com/drive/folders/1VQY5wuR4RkPFwxnDJZUsRqE7c7acfTBR?usp=drive_link)
+2. **Open Notebook in Google Colab:** [https://colab.research.google.com/drive/1mdaEYked7cDdVvGD8OC16fuku06_PTHZ?usp=sharing](https://colab.research.google.com/drive/1mdaEYked7cDdVvGD8OC16fuku06_PTHZ?usp=sharing)
 - **Local Notebook Copy:** [`analytics/ecommerce_sales_analysis.ipynb`](analytics/ecommerce_sales_analysis.ipynb)
 
 This notebook uses Python (`pandas`, `NumPy`, `matplotlib`, and `seaborn`) to clean, analyze, and visualize **synthetic e-commerce orders, products, payments, and sales data**—covering daily revenue trends, category and product performance, order status distribution, and sandbox payment gateway success rates.
