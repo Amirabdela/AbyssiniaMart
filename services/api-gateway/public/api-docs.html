@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AbyssiniaMart — OpenAPI 3.1 & AsyncAPI 3.0 Explorer</title>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; }
+    header { background: #1e293b; border-bottom: 2px solid #10b981; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.25rem; color: #fff; }
+    header small { color: #94a3b8; display: block; margin-top: 2px; }
+    .links a { color: #5eead4; margin-left: 16px; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    .wrap { max-width: 1180px; margin: 24px auto; padding: 0 20px 60px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .tab.active { background: #10b981; color: #0f172a; border-color: #10b981; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+    .ep { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid #334155; flex-wrap: wrap; }
+    .ep:last-child { border-bottom: none; }
+    .method { display: inline-block; min-width: 68px; text-align: center; padding: 3px 8px; border-radius: 6px; font-weight: 800; font-size: 0.75rem; }
+    .GET { background: #1d4ed8; color: #fff; }
+    .POST { background: #059669; color: #fff; }
+    .PATCH { background: #d97706; color: #fff; }
+    .PUT { background: #7c3aed; color: #fff; }
+    .DELETE { background: #dc2626; color: #fff; }
+    code { color: #fde68a; font-family: Consolas, monospace; }
+    pre { background: #020617; border: 1px solid #334155; border-radius: 10px; padding: 16px; overflow: auto; font-size: 0.82rem; max-height: 620px; color: #cbd5e1; }
+    button.try { background: #334155; color: #fff; border: none; padding: 5px 11px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.78rem; }
+    button.try:hover { background: #10b981; color: #0f172a; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AbyssiniaMart — Interface Contracts Explorer</h1>
+      <small>SWEG5107 Group 5 (P2) · OpenAPI 3.1 (REST) + AsyncAPI 3.0 (Events) + Live Probe</small>
+    </div>
+    <div class="links">
+      <a href="/">← Back to Storefront</a>
+      <a href="/contracts/openapi.yaml" target="_blank">Download OpenAPI YAML</a>
+      <a href="/contracts/asyncapi.yaml" target="_blank">Download AsyncAPI YAML</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('endpoints', this)">Live REST Endpoints</button>
+      <button class="tab" onclick="showTab('openapi', this)">OpenAPI 3.1 Contract</button>
+      <button class="tab" onclick="showTab('asyncapi', this)">AsyncAPI 3.0 Events</button>
+      <button class="tab" onclick="showTab('health', this)">Live Component Topology</button>
+    </div>
+
+    <div id="tab-endpoints">
+      <div class="card">
+        <h3 style="margin-top:0">Try Public Endpoints Live</h3>
+        <div class="ep"><span><span class="method GET">GET</span> <code>/api/system/status</code> — Health &amp; interfaces for all 9 components</span><button class="try" onclick="probe('/api/system/status')">Try It</button></div>
+        <div class="ep"><span><span class="method GET">GET</span> <code>/api/catalog/products</code> — Searchable product catalogue</span><button class="try" onclick="probe('/api/catalog/products')">Try It</button></div>
+        <div class="ep"><span><span class="method GET">GET</span> <code>/api/catalog/categories</code> — Categories &amp; stock summary</span><button class="try" onclick="probe('/api/catalog/categories')">Try It</button></div>
+        <div class="ep"><span><span class="method GET">GET</span> <code>/api/payments/providers</code> — Sandbox payment adapters</span><button class="try" onclick="probe('/api/payments/providers')">Try It</button></div>
+        <div class="ep"><span><span class="method GET">GET</span> <code>/api/orders/track/ABM-2026-10001</code> — Public order tracking</span><button class="try" onclick="probe('/api/orders/track/ABM-2026-10001')">Try It</button></div>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0">Probe Response <span id="probeStatus" style="color:#5eead4;font-weight:400"></span></h4>
+        <pre id="probeOut">Click "Try It" on any endpoint above to inspect live JSON response.</pre>
+      </div>
+    </div>
+
+    <div id="tab-openapi" class="hidden"><div class="card"><pre id="openapiSpec">Loading contracts/openapi.yaml...</pre></div></div>
+    <div id="tab-asyncapi" class="hidden"><div class="card"><pre id="asyncapiSpec">Loading contracts/asyncapi.yaml...</pre></div></div>
+    <div id="tab-health" class="hidden"><div class="card"><pre id="healthOut">Loading /api/system/status...</pre></div></div>
+  </div>
+
+  <script>
+    function showTab(name, btn) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['endpoints','openapi','asyncapi','health'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      if (name === 'openapi') loadText('/contracts/openapi.yaml', 'openapiSpec');
+      if (name === 'asyncapi') loadText('/contracts/asyncapi.yaml', 'asyncapiSpec');
+      if (name === 'health') loadJson('/api/system/status', 'healthOut');
+    }
+    async function loadText(url, id) {
+      const res = await fetch(url);
+      document.getElementById(id).textContent = await res.text();
+    }
+    async function loadJson(url, id) {
+      const res = await fetch(url);
+      document.getElementById(id).textContent = JSON.stringify(await res.json(), null, 2);
+    }
+    async function probe(url) {
+      const res = await fetch(url);
+      document.getElementById('probeStatus').textContent = `HTTP ${res.status} (${url})`;
+      document.getElementById('probeOut').textContent = JSON.stringify(await res.json(), null, 2);
+    }
+  </script>
+</body>
+</html>

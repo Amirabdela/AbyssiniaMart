@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AbyssiniaMart — Component-Based E-Commerce Platform</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Sandbox Notice Strip -->
+  <div class="sandbox-banner">
+    <span><strong>SANDBOX DEMO</strong> · Synthetic data &amp; test payments only (no real money) · SWEG5107 Group 5 (P2)</span>
+    <a href="/api-docs" target="_blank">OpenAPI / AsyncAPI Docs ↗</a>
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <button class="brand" onclick="navigate('shop')" aria-label="AbyssiniaMart Home">
+        <span class="brand-mark">A</span>
+        <span class="brand-text">
+          <strong>AbyssiniaMart</strong>
+          <small>AASTU · SWEG5107</small>
+        </span>
+      </button>
+
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-view="shop" onclick="navigate('shop')">Shop</button>
+        <button class="nav-btn" data-view="track" onclick="navigate('track')">Track Order</button>
+        <button class="nav-btn hidden" id="navOrders" data-view="orders" onclick="navigate('orders')">My Orders</button>
+        <button class="nav-btn hidden" id="navAdmin" data-view="admin" onclick="navigate('admin')">Admin Dashboard</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn hidden" id="notifBtn" onclick="navigate('notifications')" title="Notifications">
+          <span aria-hidden="true">🔔</span>
+          <span class="badge hidden" id="notifBadge">0</span>
+        </button>
+
+        <button class="icon-btn cart-btn" onclick="openCart()" title="Shopping Cart">
+          <span aria-hidden="true">🛒</span>
+          <span class="cart-label">Cart</span>
+          <span class="badge" id="cartBadge">0</span>
+        </button>
+
+        <div id="authControls">
+          <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">Sign In</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="app" class="container">
+    <div class="loading-state">Loading AbyssiniaMart components...</div>
+  </main>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div class="drawer-backdrop hidden" id="cartBackdrop" onclick="closeCart()"></div>
+  <aside class="cart-drawer hidden" id="cartDrawer" aria-label="Shopping Cart">
+    <div class="drawer-header">
+      <h2>Shopping Cart</h2>
+      <button class="close-btn" onclick="closeCart()" aria-label="Close cart">&times;</button>
+    </div>
+    <div class="drawer-body" id="cartDrawerBody"></div>
+  </aside>
+
+  <!-- Generic Modal (Auth, Product Detail, Product Edit) -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" onclick="closeModal()"></div>
+  <div class="modal hidden" id="modalBox" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3 id="modalTitle">Modal</h3>
+      <button class="close-btn" onclick="closeModal()" aria-label="Close modal">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AbyssiniaMart E-Commerce Platform</strong>
+        <p>Group 5 · P2 · SWEG5107 Software Component Design · Addis Ababa Science and Technology University</p>
+      </div>
+      <div class="footer-links">
+        <a href="/api-docs" target="_blank">API Explorer</a>
+        <a href="/contracts/openapi.yaml" target="_blank">OpenAPI 3.1</a>
+        <a href="/contracts/asyncapi.yaml" target="_blank">AsyncAPI 3.0</a>
+        <a href="/api/system/status" target="_blank">Live Health JSON</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
