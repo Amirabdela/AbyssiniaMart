@@ -1,0 +1,123 @@
+order_number,order_date,status,city,product_id,product_name,category,quantity,unit_price_etb,line_total_etb
+ABM-2026-10021,2026-11-10,SHIPPED,Adama,prd-elec-powerbank,"VoltEdge 20,000mAh Fast Power Bank",Electronics,2,4200,8400
+ABM-2026-10055,2026-11-10,DELIVERED,Bahir Dar,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,1,11200,11200
+ABM-2026-10055,2026-11-10,DELIVERED,Bahir Dar,prd-home-jebena,Artisan Clay Jebena Coffee Ceremony Set,Home & Living,2,3400,6800
+ABM-2026-10008,2026-11-13,CANCELLED,Addis Ababa,prd-home-lamp,Minimalist Warm LED Desk Lamp,Home & Living,1,2950,2950
+ABM-2026-10008,2026-11-13,CANCELLED,Addis Ababa,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,2,11200,22400
+ABM-2026-10043,2026-11-14,DELIVERED,Bahir Dar,prd-fash-shemma,Handwoven Cotton Habesha Scarf (Netela),Fashion,1,2800,2800
+ABM-2026-10025,2026-11-14,CANCELLED,Bahir Dar,prd-book-cbse,Component-Based Software Engineering Handbook,Books,1,1850,1850
+ABM-2026-10025,2026-11-14,CANCELLED,Bahir Dar,prd-coffee-yirg,Yirgacheffe Washed Specialty Coffee (500g),Coffee & Spices,1,1250,1250
+ABM-2026-10025,2026-11-14,CANCELLED,Bahir Dar,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,1,3950,3950
+ABM-2026-10003,2026-11-16,DELIVERED,Addis Ababa,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,2,11200,22400
+ABM-2026-10003,2026-11-16,DELIVERED,Addis Ababa,prd-coffee-yirg,Yirgacheffe Washed Specialty Coffee (500g),Coffee & Spices,1,1250,1250
+ABM-2026-10027,2026-11-19,DELIVERED,Addis Ababa,prd-book-cbse,Component-Based Software Engineering Handbook,Books,1,1850,1850
+ABM-2026-10027,2026-11-19,DELIVERED,Addis Ababa,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,2,3950,7900
+ABM-2026-10027,2026-11-19,DELIVERED,Addis Ababa,prd-home-jebena,Artisan Clay Jebena Coffee Ceremony Set,Home & Living,2,3400,6800
+ABM-2026-10018,2026-11-20,PAID,Addis Ababa,prd-home-jebena,Artisan Clay Jebena Coffee Ceremony Set,Home & Living,2,3400,6800
+ABM-2026-10044,2026-11-20,DELIVERED,Bahir Dar,prd-book-arch,Designing Distributed Systems & APIs,Books,2,2100,4200
+ABM-2026-10044,2026-11-20,DELIVERED,Bahir Dar,prd-fash-shemma,Handwoven Cotton Habesha Scarf (Netela),Fashion,2,2800,5600
+ABM-2026-10044,2026-11-20,DELIVERED,Bahir Dar,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,2,3950,7900
+ABM-2026-10049,2026-11-21,PAID,Hawassa,prd-home-lamp,Minimalist Warm LED Desk Lamp,Home & Living,2,2950,5900
+ABM-2026-10046,2026-11-21,CANCELLED,Adama,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,1,11200,11200
+ABM-2026-10046,2026-11-21,CANCELLED,Adama,prd-elec-laptop,"NovaBook 14"" Ultrabook (16GB / 512GB SSD)",Electronics,1,68500,68500
+ABM-2026-10046,2026-11-21,CANCELLED,Adama,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,1,3950,3950
+ABM-2026-10031,2026-11-23,CANCELLED,Addis Ababa,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,1,3950,3950
+ABM-2026-10039,2026-11-23,PROCESSING,Adama,prd-home-lamp,Minimalist Warm LED Desk Lamp,Home & Living,2,2950,5900
+ABM-2026-10039,2026-11-23,PROCESSING,Adama,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,2,11200,22400
+ABM-2026-10009,2026-11-23,CANCELLED,Adama,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,1,3950,3950
+ABM-2026-10009,2026-11-23,CANCELLED,Adama,prd-coffee-sidamo,Sidamo Natural Whole Bean Coffee (1kg),Coffee & Spices,2,2150,4300
+ABM-2026-10009,2026-11-23,CANCELLED,Adama,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,2,11200,22400
+ABM-2026-10013,2026-11-24,PROCESSING,Addis Ababa,prd-elec-laptop,"NovaBook 14"" Ultrabook (16GB / 512GB SSD)",Electronics,1,68500,68500
+ABM-2026-10013,2026-11-24,PROCESSING,Addis Ababa,prd-home-lamp,Minimalist Warm LED Desk Lamp,Home & Living,1,2950,2950
+ABM-2026-10013,2026-11-24,PROCESSING,Addis Ababa,prd-elec-headset,SoundPulse Wireless ANC Headphones,Electronics,2,8900,17800
+ABM-2026-10035,2026-11-26,DELIVERED,Addis Ababa,prd-book-cbse,Component-Based Software Engineering Handbook,Books,1,1850,1850
+ABM-2026-10035,2026-11-26,DELIVERED,Addis Ababa,prd-coffee-sidamo,Sidamo Natural Whole Bean Coffee (1kg),Coffee & Spices,1,2150,2150
+ABM-2026-10004,2026-11-27,DELIVERED,Bahir Dar,prd-coffee-yirg,Yirgacheffe Washed Specialty Coffee (500g),Coffee & Spices,1,1250,1250
+ABM-2026-10004,2026-11-27,DELIVERED,Bahir Dar,prd-home-jebena,Artisan Clay Jebena Coffee Ceremony Set,Home & Living,1,3400,3400
+ABM-2026-10004,2026-11-27,DELIVERED,Bahir Dar,prd-elec-laptop,"NovaBook 14"" Ultrabook (16GB / 512GB SSD)",Electronics,1,68500,68500
+ABM-2026-10050,2026-11-27,CANCELLED,Hawassa,prd-fash-sneakers,Addis Stride Leather Casual Sneakers,Fashion,2,5400,10800
+ABM-2026-10050,2026-11-27,CANCELLED,Hawassa,prd-elec-powerbank,"VoltEdge 20,000mAh Fast Power Bank",Electronics,2,4200,8400
+ABM-2026-10024,2026-11-28,DELIVERED,Adama,prd-home-jebena,Artisan Clay Jebena Coffee Ceremony Set,Home & Living,2,3400,6800
+ABM-2026-10010,2026-11-30,PAID,Bahir Dar,prd-spice-berbere,Organic Berbere Spice Blend (500g),Coffee & Spices,1,680,680
+ABM-2026-10010,2026-11-30,PAID,Bahir Dar,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,2,3950,7900
+ABM-2026-10030,2026-12-01,PAID,Addis Ababa,prd-coffee-yirg,Yirgacheffe Washed Specialty Coffee (500g),Coffee & Spices,1,1250,1250
+ABM-2026-10030,2026-12-01,PAID,Addis Ababa,prd-elec-powerbank,"VoltEdge 20,000mAh Fast Power Bank",Electronics,1,4200,4200
+ABM-2026-10030,2026-12-01,PAID,Addis Ababa,prd-home-lamp,Minimalist Warm LED Desk Lamp,Home & Living,1,2950,2950
+ABM-2026-10032,2026-12-03,DELIVERED,Adama,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,2,11200,22400
+ABM-2026-10032,2026-12-03,DELIVERED,Adama,prd-elec-powerbank,"VoltEdge 20,000mAh Fast Power Bank",Electronics,1,4200,4200
+ABM-2026-10032,2026-12-03,DELIVERED,Adama,prd-spice-berbere,Organic Berbere Spice Blend (500g),Coffee & Spices,1,680,680
+ABM-2026-10020,2026-12-03,SHIPPED,Addis Ababa,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,2,3950,7900
+ABM-2026-10020,2026-12-03,SHIPPED,Addis Ababa,prd-elec-laptop,"NovaBook 14"" Ultrabook (16GB / 512GB SSD)",Electronics,1,68500,68500
+ABM-2026-10002,2026-12-04,CANCELLED,Bahir Dar,prd-coffee-sidamo,Sidamo Natural Whole Bean Coffee (1kg),Coffee & Spices,2,2150,4300
+ABM-2026-10037,2026-12-05,PROCESSING,Addis Ababa,prd-coffee-sidamo,Sidamo Natural Whole Bean Coffee (1kg),Coffee & Spices,2,2150,4300
+ABM-2026-10037,2026-12-05,PROCESSING,Addis Ababa,prd-book-arch,Designing Distributed Systems & APIs,Books,2,2100,4200
+ABM-2026-10037,2026-12-05,PROCESSING,Addis Ababa,prd-coffee-yirg,Yirgacheffe Washed Specialty Coffee (500g),Coffee & Spices,2,1250,2500
+ABM-2026-10015,2026-12-07,PROCESSING,Bahir Dar,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,2,3950,7900
+ABM-2026-10015,2026-12-07,PROCESSING,Bahir Dar,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,2,11200,22400
+ABM-2026-10015,2026-12-07,PROCESSING,Bahir Dar,prd-home-lamp,Minimalist Warm LED Desk Lamp,Home & Living,2,2950,5900
+ABM-2026-10040,2026-12-08,SHIPPED,Dire Dawa,prd-fash-sneakers,Addis Stride Leather Casual Sneakers,Fashion,2,5400,10800
+ABM-2026-10040,2026-12-08,SHIPPED,Dire Dawa,prd-elec-laptop,"NovaBook 14"" Ultrabook (16GB / 512GB SSD)",Electronics,1,68500,68500
+ABM-2026-10041,2026-12-08,SHIPPED,Hawassa,prd-home-lamp,Minimalist Warm LED Desk Lamp,Home & Living,2,2950,5900
+ABM-2026-10041,2026-12-08,SHIPPED,Hawassa,prd-spice-berbere,Organic Berbere Spice Blend (500g),Coffee & Spices,2,680,1360
+ABM-2026-10041,2026-12-08,SHIPPED,Hawassa,prd-fash-shemma,Handwoven Cotton Habesha Scarf (Netela),Fashion,1,2800,2800
+ABM-2026-10014,2026-12-08,DELIVERED,Bahir Dar,prd-elec-powerbank,"VoltEdge 20,000mAh Fast Power Bank",Electronics,1,4200,4200
+ABM-2026-10014,2026-12-08,DELIVERED,Bahir Dar,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,2,3950,7900
+ABM-2026-10014,2026-12-08,DELIVERED,Bahir Dar,prd-elec-headset,SoundPulse Wireless ANC Headphones,Electronics,1,8900,8900
+ABM-2026-10034,2026-12-09,DELIVERED,Hawassa,prd-home-lamp,Minimalist Warm LED Desk Lamp,Home & Living,2,2950,5900
+ABM-2026-10034,2026-12-09,DELIVERED,Hawassa,prd-elec-powerbank,"VoltEdge 20,000mAh Fast Power Bank",Electronics,1,4200,4200
+ABM-2026-10045,2026-12-09,SHIPPED,Hawassa,prd-home-lamp,Minimalist Warm LED Desk Lamp,Home & Living,2,2950,5900
+ABM-2026-10045,2026-12-09,SHIPPED,Hawassa,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,1,3950,3950
+ABM-2026-10011,2026-12-10,CANCELLED,Addis Ababa,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,1,11200,11200
+ABM-2026-10047,2026-12-11,PAID,Addis Ababa,prd-coffee-sidamo,Sidamo Natural Whole Bean Coffee (1kg),Coffee & Spices,2,2150,4300
+ABM-2026-10047,2026-12-11,PAID,Addis Ababa,prd-book-cbse,Component-Based Software Engineering Handbook,Books,2,1850,3700
+ABM-2026-10017,2026-12-11,PAID,Dire Dawa,prd-coffee-sidamo,Sidamo Natural Whole Bean Coffee (1kg),Coffee & Spices,1,2150,2150
+ABM-2026-10016,2026-12-11,DELIVERED,Addis Ababa,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,1,11200,11200
+ABM-2026-10019,2026-12-11,DELIVERED,Dire Dawa,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,2,3950,7900
+ABM-2026-10019,2026-12-11,DELIVERED,Dire Dawa,prd-home-jebena,Artisan Clay Jebena Coffee Ceremony Set,Home & Living,2,3400,6800
+ABM-2026-10028,2026-12-11,CANCELLED,Hawassa,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,1,11200,11200
+ABM-2026-10028,2026-12-11,CANCELLED,Hawassa,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,2,3950,7900
+ABM-2026-10056,2026-12-11,DELIVERED,Dire Dawa,prd-elec-powerbank,"VoltEdge 20,000mAh Fast Power Bank",Electronics,1,4200,4200
+ABM-2026-10056,2026-12-11,DELIVERED,Dire Dawa,prd-book-cbse,Component-Based Software Engineering Handbook,Books,2,1850,3700
+ABM-2026-10052,2026-12-12,PAID,Dire Dawa,prd-spice-berbere,Organic Berbere Spice Blend (500g),Coffee & Spices,1,680,680
+ABM-2026-10052,2026-12-12,PAID,Dire Dawa,prd-fash-sneakers,Addis Stride Leather Casual Sneakers,Fashion,2,5400,10800
+ABM-2026-10007,2026-12-12,SHIPPED,Adama,prd-coffee-yirg,Yirgacheffe Washed Specialty Coffee (500g),Coffee & Spices,1,1250,1250
+ABM-2026-10007,2026-12-12,SHIPPED,Adama,prd-elec-laptop,"NovaBook 14"" Ultrabook (16GB / 512GB SSD)",Electronics,1,68500,68500
+ABM-2026-10053,2026-12-12,PROCESSING,Addis Ababa,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,2,11200,22400
+ABM-2026-10029,2026-12-12,CANCELLED,Dire Dawa,prd-elec-laptop,"NovaBook 14"" Ultrabook (16GB / 512GB SSD)",Electronics,1,68500,68500
+ABM-2026-10029,2026-12-12,CANCELLED,Dire Dawa,prd-fash-sneakers,Addis Stride Leather Casual Sneakers,Fashion,1,5400,5400
+ABM-2026-10042,2026-12-14,PROCESSING,Bahir Dar,prd-book-arch,Designing Distributed Systems & APIs,Books,2,2100,4200
+ABM-2026-10042,2026-12-14,PROCESSING,Bahir Dar,prd-coffee-sidamo,Sidamo Natural Whole Bean Coffee (1kg),Coffee & Spices,1,2150,2150
+ABM-2026-10042,2026-12-14,PROCESSING,Bahir Dar,prd-coffee-yirg,Yirgacheffe Washed Specialty Coffee (500g),Coffee & Spices,1,1250,1250
+ABM-2026-10057,2026-12-14,CANCELLED,Hawassa,prd-fash-sneakers,Addis Stride Leather Casual Sneakers,Fashion,2,5400,10800
+ABM-2026-10057,2026-12-14,CANCELLED,Hawassa,prd-coffee-yirg,Yirgacheffe Washed Specialty Coffee (500g),Coffee & Spices,2,1250,2500
+ABM-2026-10057,2026-12-14,CANCELLED,Hawassa,prd-spice-berbere,Organic Berbere Spice Blend (500g),Coffee & Spices,2,680,1360
+ABM-2026-10058,2026-12-14,PROCESSING,Addis Ababa,prd-book-arch,Designing Distributed Systems & APIs,Books,2,2100,4200
+ABM-2026-10058,2026-12-14,PROCESSING,Addis Ababa,prd-elec-headset,SoundPulse Wireless ANC Headphones,Electronics,1,8900,8900
+ABM-2026-10058,2026-12-14,PROCESSING,Addis Ababa,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,2,11200,22400
+ABM-2026-10006,2026-12-14,SHIPPED,Adama,prd-coffee-sidamo,Sidamo Natural Whole Bean Coffee (1kg),Coffee & Spices,2,2150,4300
+ABM-2026-10006,2026-12-14,SHIPPED,Adama,prd-book-cbse,Component-Based Software Engineering Handbook,Books,1,1850,1850
+ABM-2026-10054,2026-12-15,SHIPPED,Hawassa,prd-home-jebena,Artisan Clay Jebena Coffee Ceremony Set,Home & Living,1,3400,3400
+ABM-2026-10054,2026-12-15,SHIPPED,Hawassa,prd-book-arch,Designing Distributed Systems & APIs,Books,2,2100,4200
+ABM-2026-10033,2026-12-18,CANCELLED,Addis Ababa,prd-spice-berbere,Organic Berbere Spice Blend (500g),Coffee & Spices,1,680,680
+ABM-2026-10033,2026-12-18,CANCELLED,Addis Ababa,prd-fash-shemma,Handwoven Cotton Habesha Scarf (Netela),Fashion,1,2800,2800
+ABM-2026-10036,2026-12-18,SHIPPED,Adama,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,2,11200,22400
+ABM-2026-10036,2026-12-18,SHIPPED,Adama,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,1,3950,3950
+ABM-2026-10012,2026-12-18,PAID,Adama,prd-elec-powerbank,"VoltEdge 20,000mAh Fast Power Bank",Electronics,2,4200,8400
+ABM-2026-10012,2026-12-18,PAID,Adama,prd-home-lamp,Minimalist Warm LED Desk Lamp,Home & Living,2,2950,5900
+ABM-2026-10005,2026-12-18,PAID,Addis Ababa,prd-elec-laptop,"NovaBook 14"" Ultrabook (16GB / 512GB SSD)",Electronics,1,68500,68500
+ABM-2026-10048,2026-12-19,PAID,Addis Ababa,prd-coffee-sidamo,Sidamo Natural Whole Bean Coffee (1kg),Coffee & Spices,1,2150,2150
+ABM-2026-10048,2026-12-19,PAID,Addis Ababa,prd-elec-watch,ApexFit Smart Watch Series 5,Electronics,1,11200,11200
+ABM-2026-10048,2026-12-19,PAID,Addis Ababa,prd-elec-powerbank,"VoltEdge 20,000mAh Fast Power Bank",Electronics,2,4200,8400
+ABM-2026-10022,2026-12-20,PAID,Bahir Dar,prd-book-arch,Designing Distributed Systems & APIs,Books,1,2100,2100
+ABM-2026-10022,2026-12-20,PAID,Bahir Dar,prd-home-jebena,Artisan Clay Jebena Coffee Ceremony Set,Home & Living,2,3400,6800
+ABM-2026-10022,2026-12-20,PAID,Bahir Dar,prd-elec-headset,SoundPulse Wireless ANC Headphones,Electronics,1,8900,8900
+ABM-2026-10051,2026-12-21,PROCESSING,Hawassa,prd-fash-backpack,Urban Nomad Water-Resistant Laptop Backpack,Fashion,2,3950,7900
+ABM-2026-10051,2026-12-21,PROCESSING,Hawassa,prd-book-cbse,Component-Based Software Engineering Handbook,Books,2,1850,3700
+ABM-2026-10051,2026-12-21,PROCESSING,Hawassa,prd-fash-sneakers,Addis Stride Leather Casual Sneakers,Fashion,2,5400,10800
+ABM-2026-10026,2026-12-22,PAID,Addis Ababa,prd-book-arch,Designing Distributed Systems & APIs,Books,1,2100,2100
+ABM-2026-10026,2026-12-22,PAID,Addis Ababa,prd-elec-laptop,"NovaBook 14"" Ultrabook (16GB / 512GB SSD)",Electronics,1,68500,68500
+ABM-2026-10023,2026-12-23,PAID,Bahir Dar,prd-home-lamp,Minimalist Warm LED Desk Lamp,Home & Living,1,2950,2950
+ABM-2026-10023,2026-12-23,PAID,Bahir Dar,prd-elec-powerbank,"VoltEdge 20,000mAh Fast Power Bank",Electronics,1,4200,4200
+ABM-2026-10038,2026-12-23,DELIVERED,Addis Ababa,prd-fash-sneakers,Addis Stride Leather Casual Sneakers,Fashion,2,5400,10800
+ABM-2026-10001,2026-12-23,SHIPPED,Addis Ababa,prd-spice-berbere,Organic Berbere Spice Blend (500g),Coffee & Spices,2,680,1360
+ABM-2026-10001,2026-12-23,SHIPPED,Addis Ababa,prd-home-jebena,Artisan Clay Jebena Coffee Ceremony Set,Home & Living,1,3400,3400

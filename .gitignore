@@ -1,10 +1,11 @@
 # Runtime databases and logs
-data/
+/data/
 *.db
 *.db-shm
 *.db-wal
 *.log
 .env
+~$*
 
 # Dependencies
 node_modules/

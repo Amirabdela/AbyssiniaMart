@@ -1,0 +1,15 @@
+product_id,sku,name,category,price_etb,stock,rating
+prd-coffee-yirg,COF-YIRG-500,Yirgacheffe Washed Specialty Coffee (500g),Coffee & Spices,1250,48,4.9
+prd-coffee-sidamo,COF-SIDA-1KG,Sidamo Natural Whole Bean Coffee (1kg),Coffee & Spices,2150,34,4.8
+prd-spice-berbere,SPC-BERB-500,Organic Berbere Spice Blend (500g),Coffee & Spices,680,62,4.7
+prd-elec-laptop,ELC-LP14-I7,"NovaBook 14"" Ultrabook (16GB / 512GB SSD)",Electronics,68500,9,4.8
+prd-elec-headset,ELC-AUD-ANC,SoundPulse Wireless ANC Headphones,Electronics,8900,21,4.6
+prd-elec-watch,ELC-WTC-PRO,ApexFit Smart Watch Series 5,Electronics,11200,15,4.5
+prd-elec-powerbank,ELC-PWR-20K,"VoltEdge 20,000mAh Fast Power Bank",Electronics,4200,4,4.7
+prd-fash-shemma,FSH-SHM-101,Handwoven Cotton Habesha Scarf (Netela),Fashion,2800,27,4.9
+prd-fash-backpack,FSH-BAG-TEC,Urban Nomad Water-Resistant Laptop Backpack,Fashion,3950,19,4.6
+prd-fash-sneakers,FSH-SNK-42,Addis Stride Leather Casual Sneakers,Fashion,5400,14,4.7
+prd-home-jebena,HOM-JEB-SET,Artisan Clay Jebena Coffee Ceremony Set,Home & Living,3400,12,4.9
+prd-home-lamp,HOM-LMP-LED,Minimalist Warm LED Desk Lamp,Home & Living,2950,22,4.5
+prd-book-cbse,BOK-SWE-5107,Component-Based Software Engineering Handbook,Books,1850,30,4.8
+prd-book-arch,BOK-ARC-DEV,Designing Distributed Systems & APIs,Books,2100,25,4.9
