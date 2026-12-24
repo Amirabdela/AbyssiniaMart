@@ -1,0 +1,33 @@
+# Academic Honesty, Reuse Citations & AI Assistance Disclosure
+
+**Course:** SWEG5107 – Software Component Design (AASTU)  
+**Group:** Group 5 – **P2: E-Commerce Platform (AbyssiniaMart)**
+
+## 1. Data Privacy & Sandbox Compliance
+- **Zero real personal data** is stored or processed. All 6 customer accounts, names, addresses, phone numbers, and 58 historical orders are **100% synthetic** and generated deterministically by `scripts/seed-data.mjs`.
+- **Zero real money or live payment keys** are used. `payment-adapter` implements sandbox-only mock providers (`chapa-sandbox`, `telebirr-sandbox`, `card-sandbox`).
+
+## 2. Reused Components, Standards & Libraries Cited
+1. **Node.js v22 LTS Built-in Modules** (OpenJS Foundation, MIT License):
+   - `node:sqlite` (SQLite 3 embedded engine) — isolated database-per-component persistence.
+   - `node:crypto` — `scrypt` password hashing and HMAC-SHA256 JWT signing/verification.
+   - `node:http` & `node:zlib` — lightweight HTTP server, reverse proxy, and deflate compression for `.xlsx` export.
+   - `node:test` & `node:assert` — unit, integration, and contract test runner.
+2. **Python 3.13 Data Analysis Stack** (BSD/PSF Licenses):
+   - `pandas` (McKinney et al.) — tabular cleaning, merging, rolling averages, KPI aggregation.
+   - `NumPy` — numerical computation and trend forecasting (`np.polyfit`).
+   - `matplotlib` & `seaborn` — chart and UML/workflow diagram generation.
+   - `python-docx` — programmatic generation of formatted `.docx` project documentation.
+3. **Open Standards & Specifications**:
+   - **OpenAPI 3.1.0** (Linux Foundation / OpenAPI Initiative) — REST interface contracts (`contracts/openapi.yaml`).
+   - **AsyncAPI 3.0.0** (AsyncAPI Initiative) — event-driven contracts (`contracts/asyncapi.yaml`).
+   - **PDF 1.4 Specification** (ISO 32000-1 subset) — implemented cleanly in `shared/pdf-writer.js`.
+   - **Office Open XML (OOXML / SpreadsheetML)** (ECMA-376) — implemented cleanly in `shared/xlsx-writer.js`.
+   - **Docker & Docker Compose** — container packaging specification (`services/*/Dockerfile`, `docker-compose.yml`).
+4. **Placeholder Product Photography URLs** — optional Unsplash public demo URLs with automatic local SVG fallback cards (`fallbackImage()` in `app.js`) so the app renders properly offline.
+
+## 3. AI Assistance Disclosure (Per Section 10 Rules)
+In compliance with the instructor's rule (*"cite every reused component, library, dataset and tool used, including the AI tools used and what they were used for"*):
+- **AI Assistant Used:** Google Antigravity (Gemini)
+- **What it was used for:** Architectural scaffolding, microservice boilerplate generation, OpenAPI/AsyncAPI contract drafting, unit/integration test authoring, Python analytics notebook generation, and documentation/diagram drafting.
+- **Student Responsibility Before Submission:** Each group member must thoroughly read, run, understand, modify/personalize where needed, commit their assigned component via their own GitHub account, and be able to explain every line of their component's design and code during the 15-minute live presentation.

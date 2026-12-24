@@ -1,0 +1,19 @@
+Issue Key,Summary,Issue Type,Sprint,Story Points,Status,Assignee Role,Component
+ABM-1,Define component architecture UML diagram & OpenAPI 3.1 contract,Story,Sprint 1,5,Done,Member 1 (Architect / Gateway),contracts/ & docs/
+ABM-2,Implement auth-service with scrypt hashing JWT and RBAC roles,Story,Sprint 1,5,Done,Member 1 (Auth & Gateway),auth-service
+ABM-3,Implement api-gateway reverse proxy and /api/system/status aggregator,Story,Sprint 1,5,Done,Member 1 (Auth & Gateway),api-gateway
+ABM-4,Build catalog-service with search filters and admin CRUD,Story,Sprint 1,5,Done,Member 2 (Catalog),catalog-service
+ABM-5,Implement atomic inventory reservation and low-stock events,Story,Sprint 1,3,Done,Member 2 (Catalog),catalog-service
+ABM-6,Implement payment-adapter Strategy pattern (Chapa telebirr Card sandboxes),Story,Sprint 2,5,Done,Member 3 (Payment & Cart),payment-adapter
+ABM-7,Add idempotency key support to prevent duplicate sandbox charges,Story,Sprint 2,3,Done,Member 3 (Payment & Cart),payment-adapter
+ABM-8,Build cart-service checkout saga with compensating stock rollback,Story,Sprint 2,5,Done,Member 3 (Payment & Cart),cart-service
+ABM-9,Build order-service lifecycle state machine and public tracking API,Story,Sprint 2,5,Done,Member 4 (Orders & Events),order-service
+ABM-10,Implement event-bus pub/sub mediator and AsyncAPI 3.0 contract,Story,Sprint 2,5,Done,Member 4 (Orders & Events),event-bus
+ABM-11,Implement notification-service (in-app + simulated Email/SMS outbox),Story,Sprint 2,5,Done,Member 4 (Orders & Events),notification-service
+ABM-12,Build report-service with cross-service aggregation and filters,Story,Sprint 3,5,Done,Member 5 (Reports & Analytics),report-service
+ABM-13,Implement PDF 1.4 and multi-sheet Excel .xlsx report exporters,Story,Sprint 3,5,Done,Member 5 (Reports & Analytics),report-service
+ABM-14,Build responsive SPA storefront checkout tracking & admin dashboard,Story,Sprint 3,8,Done,All Members (Frontend),api-gateway/public
+ABM-15,Write unit tests and 9-component E2E integration test suite,Task,Sprint 3,5,Done,All Members (QA),tests/
+ABM-16,Create Dockerfiles docker-compose.yml and GitHub Actions CI pipeline,Task,Sprint 3,3,Done,Member 1 (DevOps),Docker / CI
+ABM-17,Build Python pandas/NumPy Google Colab sales analysis notebook,Story,Sprint 3,5,Done,Member 5 (Reports & Analytics),analytics/
+ABM-18,Compile 8-12 page documentation UML/workflow diagrams and 15-min slides,Task,Sprint 3,5,Done,All Members (Docs),docs/

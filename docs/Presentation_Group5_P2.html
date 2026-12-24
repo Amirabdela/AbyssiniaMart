@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AbyssiniaMart — 15-Minute Presentation (SWEG5107 Group 5 · P2)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; overflow: hidden; }
+    .deck { width: 100vw; height: 100vh; position: relative; }
+    .slide { position: absolute; inset: 0; padding: 48px 66px 74px; display: none; flex-direction: column; justify-content: flex-start; background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%); }
+    .slide.active { display: flex; }
+    .slide.hero { justify-content: center; align-items: flex-start; background: linear-gradient(130deg, #0f172a 0%, #134e4a 60%, #0f766e 100%); }
+    .tag { display: inline-block; background: rgba(94,234,212,0.16); color: #5eead4; border: 1px solid rgba(94,234,212,0.35); padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+    h1 { font-size: 3.1rem; margin: 0 0 12px; line-height: 1.1; }
+    h2 { font-size: 1.95rem; margin: 0 0 16px; color: #fff; border-left: 5px solid #10b981; padding-left: 14px; }
+    p.lead { font-size: 1.18rem; color: #cbd5e1; max-width: 68ch; line-height: 1.5; }
+    ul { margin: 8px 0; padding-left: 22px; font-size: 1.02rem; line-height: 1.6; color: #e2e8f0; }
+    li strong { color: #5eead4; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 8px; flex: 1; align-items: start; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 10px; }
+    .box { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 18px 20px; }
+    .box h3 { margin: 0 0 8px; font-size: 1.02rem; color: #5eead4; }
+    .kpi { background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.4); border-radius: 14px; padding: 16px; text-align: center; }
+    .kpi strong { display: block; font-size: 2rem; color: #fff; }
+    .kpi span { font-size: 0.82rem; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.04em; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 6px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.14); text-align: left; }
+    th { background: rgba(15,118,110,0.45); color: #fff; font-size: 0.78rem; text-transform: uppercase; }
+    img.diag { max-width: 100%; max-height: 430px; object-fit: contain; border-radius: 12px; background: #fff; padding: 6px; margin: 6px auto 0; display: block; box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+    .controls { position: fixed; bottom: 0; left: 0; right: 0; height: 56px; background: rgba(2,6,23,0.92); border-top: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; padding: 0 28px; z-index: 50; }
+    .controls button { background: #1e293b; color: #fff; border: 1px solid #475569; padding: 7px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .controls button:hover { background: #10b981; color: #0f172a; border-color: #10b981; }
+    .notes-drawer { position: fixed; bottom: 56px; left: 0; right: 0; background: #020617; border-top: 2px solid #f59e0b; padding: 12px 32px; font-size: 0.88rem; color: #fde68a; display: none; z-index: 45; }
+    .notes-drawer.open { display: block; }
+    @media print {
+      body { overflow: visible; }
+      .deck { height: auto; }
+      .slide { display: flex !important; position: relative; page-break-after: always; width: 100%; height: 720px; }
+      .controls, .notes-drawer { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- SLIDE 1 -->
+  <section class="slide hero active" data-time="0:00–1:00" data-notes="Greet instructor and classmates. Introduce Group 5, Project P2 (AbyssiniaMart), and state that the platform prioritizes component design, formal contracts, sandbox safety, and automated testing.">
+    <span class="tag">AASTU · SWEG5107 · Group 5 · P2</span>
+    <h1>AbyssiniaMart<br>E-Commerce Platform</h1>
+    <p class="lead">A component-based microservices system with explicit provided &amp; required interfaces, OpenAPI 3.1 &amp; AsyncAPI 3.0 contracts, sandbox payment adapters, event-driven notifications, and PDF/Excel reporting.</p>
+    <div style="margin-top:26px;font-size:0.95rem;color:#cbd5e1">
+      <strong>Team Members:</strong> [Member 1] · [Member 2] · [Member 3] · [Member 4] · [Member 5]<br>
+      <strong>Deadline:</strong> 18 December 2026 &nbsp;|&nbsp; <strong>Duration:</strong> 15 Minutes (incl. 4-min Live Demo)
+    </div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide" data-time="1:00–2:00" data-notes="Outline the project scope from P2: catalog, cart, sandbox payment, order tracking, notifications, and sales reports. Emphasize 100% synthetic data and no real money.">
+    <span class="tag">1 · Scope &amp; Objectives</span>
+    <h2>Problem, Scope &amp; Project Goals</h2>
+    <div class="grid2">
+      <div class="box">
+        <h3>P2 Key Requirements Delivered</h3>
+        <ul>
+          <li><strong>Product Catalogue &amp; Search:</strong> filtering, sorting, stock control &amp; admin CRUD.</li>
+          <li><strong>Cart &amp; Checkout:</strong> VAT (15%), free delivery rule, atomic Saga checkout.</li>
+          <li><strong>Sandbox Payments:</strong> Chapa, telebirr &amp; Card test adapters (zero real money).</li>
+          <li><strong>Order Tracking:</strong> strict lifecycle state machine + public tracking timeline.</li>
+          <li><strong>Event Notifications:</strong> in-app bell + simulated Email/SMS outbox.</li>
+          <li><strong>Sales Reports:</strong> KPI dashboard + binary PDF 1.4, Excel .xlsx &amp; CSV.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Engineering Excellence Targets</h3>
+        <ul>
+          <li><strong>9 Deployable Components</strong> (exceeds min. 5 requirement).</li>
+          <li><strong>Database-per-Component:</strong> 7 isolated SQLite DBs.</li>
+          <li><strong>Formal Contracts:</strong> OpenAPI 3.1 &amp; AsyncAPI 3.0.</li>
+          <li><strong>Zero External Runtime Deps:</strong> clean, explainable Node.js 22 code.</li>
+          <li><strong>Offline-Ready Demo:</strong> one command on Windows laptop.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide" data-time="2:00–3:15" data-notes="Explain why we chose GitHub + Actions and Python (pandas/NumPy) + Google Colab as our two required tools, plus the bonus Visio-style workflows and Jira/Trello sprint backlog.">
+    <span class="tag">2 · Tool Plan (Section 3)</span>
+    <h2>Selected Professional Tools &amp; Outputs</h2>
+    <table>
+      <thead><tr><th>Area</th><th>Tool Chosen</th><th>Why Selected</th><th>Concrete Output</th></tr></thead>
+      <tbody>
+        <tr><td>1. Repositories</td><td><strong>GitHub + Actions</strong></td><td>PR reviews, member commit history &amp; automated CI</td><td><code>.github/workflows/ci.yml</code>, PR template, README</td></tr>
+        <tr><td>4. Data Analysis</td><td><strong>Python + Google Colab</strong></td><td>Free, reproducible pandas/NumPy analytics &amp; visuals</td><td><code>analytics/ecommerce_sales_analysis.ipynb</code></td></tr>
+        <tr><td>3. Design (Bonus)</td><td><strong>Visio-Style Workflows</strong></td><td>All 4 Section-4 flows clearly documented</td><td><code>docs/diagrams/workflow-1..4.png</code></td></tr>
+        <tr><td>2. Agile (Bonus)</td><td><strong>Jira / Trello Backlog</strong></td><td>3 sprints, 86 story pts across 5 members</td><td><code>sprint-backlog.csv</code> &amp; burndown chart</td></tr>
+      </tbody>
+    </table>
+    <img src="diagrams/sprint-burndown.png" class="diag" style="max-height:260px;margin-top:16px" alt="Burndown chart" />
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide" data-time="3:15–4:45" data-notes="Walk through the ball-and-socket notation: circles (balls) are provided interfaces, semi-circles (sockets) are required interfaces. Point out database isolation and the hybrid composition style.">
+    <span class="tag">3 · Architecture (8 Marks)</span>
+    <h2>UML Component Diagram (Ball-and-Socket)</h2>
+    <img src="diagrams/uml-component-diagram.png" class="diag" style="max-height:500px" alt="UML Component Diagram" />
+  </section>
+
+  <!-- SLIDE 5 -->
+  <section class="slide" data-time="4:45–5:45" data-notes="Highlight key provided vs required interfaces. Mention that every component self-reports these at GET /info and is visible live in the Admin Dashboard.">
+    <span class="tag">3 · Component Contracts</span>
+    <h2>Provided &amp; Required Interfaces Summary</h2>
+    <table>
+      <thead><tr><th>Component (Port)</th><th>Provided Interface (◯)</th><th>Required Interface (⊂)</th><th>Data Store</th></tr></thead>
+      <tbody>
+        <tr><td><strong>api-gateway :3000</strong></td><td>IGatewayProxy, ISystemHealth, IWebUI</td><td>All 8 service REST endpoints</td><td>Stateless</td></tr>
+        <tr><td><strong>auth-service :3001</strong></td><td>IAuthRegister, IAuthLogin, IUserDirectory</td><td>IEventPublish (user.registered)</td><td>auth.db</td></tr>
+        <tr><td><strong>catalog-service :3002</strong></td><td>IProductCatalog, IInventoryReserve</td><td>IEventPublish (stock.low)</td><td>catalog.db</td></tr>
+        <tr><td><strong>cart-service :3003</strong></td><td>ICartManagement, ICheckoutWorkflow</td><td>IInventoryReserve, IPaymentCharge, IOrderCreate</td><td>cart.db</td></tr>
+        <tr><td><strong>order-service :3004</strong></td><td>IOrderCreate, IOrderTracking, IOrderStatus</td><td>IEventPublish (order.*)</td><td>orders.db</td></tr>
+        <tr><td><strong>payment-adapter :3005</strong></td><td>IPaymentProviders, IPaymentCharge, ILedger</td><td>IEventPublish (payment.*)</td><td>payments.db</td></tr>
+        <tr><td><strong>notification-service :3006</strong></td><td>IEventConsumer, INotificationInbox</td><td>None (reusable sink)</td><td>notifications.db</td></tr>
+        <tr><td><strong>report-service :3007</strong></td><td>ISalesReport, IPdfExport, IExcelExport</td><td>IOrderQuery, IProductCatalog, IPaymentLedger</td><td>Stateless</td></tr>
+        <tr><td><strong>event-bus :3008</strong></td><td>IEventPublish, IEventSubscribe, IEventAudit</td><td>IEventConsumer (HTTP webhook)</td><td>events.db</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SLIDE 6 -->
+  <section class="slide" data-time="5:45–6:45" data-notes="Explain why we use three composition styles together: Hierarchical via Gateway, Sequential Saga with rollback for checkout, and Event-Driven pub/sub for notifications.">
+    <span class="tag">4 · Composition &amp; Integration</span>
+    <h2>Hybrid Composition &amp; Checkout Saga</h2>
+    <img src="diagrams/workflow-2-interaction.png" class="diag" style="max-height:430px" alt="Sequence diagram" />
+    <p style="font-size:0.9rem;color:#cbd5e1;margin-top:10px;text-align:center"><strong>Key Pattern:</strong> If sandbox payment returns <code>402 Declined</code>, <code>cart-service</code> immediately calls <code>/catalog/inventory/release</code> (compensating transaction).</p>
+  </section>
+
+  <!-- SLIDE 7 -->
+  <section class="slide" data-time="6:45–7:45" data-notes="Cover Chapter 5 component reuse evaluation: why we reused node:sqlite, node:crypto, node:zlib, pandas/NumPy, OpenAPI/AsyncAPI, and why the Strategy/Adapter pattern makes real gateway swap easy.">
+    <span class="tag">5 · Reuse Evaluation (Chapter 5)</span>
+    <h2>Component Reuse &amp; Payment Adapter Pattern</h2>
+    <div class="grid2">
+      <div class="box">
+        <h3>Chapter 5 Reuse Criteria Evaluated</h3>
+        <ul>
+          <li><strong>Functionality &amp; Reliability:</strong> Built-in <code>node:sqlite</code> &amp; <code>node:crypto</code> (scrypt + HMAC-SHA256).</li>
+          <li><strong>Compatibility:</strong> Cross-platform Windows + Linux Alpine Docker images.</li>
+          <li><strong>Cost &amp; License:</strong> 100% open-source (MIT / BSD / Public Domain).</li>
+          <li><strong>Documentation &amp; Clarity:</strong> Minimal abstraction so every team member can explain the code.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Sandbox Payment Adapter (Strategy)</h3>
+        <ul>
+          <li><code>ChapaSandboxAdapter</code> — mock ETB checkout</li>
+          <li><code>TelebirrSandboxAdapter</code> — mock mobile USSD</li>
+          <li><code>CardSandboxAdapter</code> — test card <code>4242</code> / <code>0002</code></li>
+          <li><strong>Idempotency Keys:</strong> prevent double charge on retry.</li>
+          <li><strong>Zero Coupling:</strong> swapping in real Chapa SDK edits only 1 class.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 -->
+  <section class="slide" data-time="7:45–8:30" data-notes="Highlight the formal contracts and common reusable components shared across all SWEG5107 projects.">
+    <span class="tag">6 · Common Reusable Features</span>
+    <h2>Contracts, Auth, Notifications &amp; Reports</h2>
+    <div class="grid3">
+      <div class="box">
+        <h3>Auth &amp; RBAC</h3>
+        <ul>
+          <li><code>scrypt</code> + random salt</li>
+          <li>Signed HS256 JWT</li>
+          <li><code>customer</code> vs <code>admin</code></li>
+          <li><code>X-Internal-Key</code> service guard</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Notifications</h3>
+        <ul>
+          <li>AsyncAPI 3.0 consumer</li>
+          <li>In-app unread badge</li>
+          <li>Simulated Email outbox</li>
+          <li>Simulated SMS outbox</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Report Exports</h3>
+        <ul>
+          <li>Filter: date, status, category</li>
+          <li>Real <strong>PDF 1.4</strong> multi-page</li>
+          <li>Real <strong>Excel .xlsx</strong> (5 sheets)</li>
+          <li>RFC 4180 CSV export</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box" style="margin-top:16px;text-align:center">
+      <strong>Interactive Contract Explorer:</strong> <code>http://localhost:3000/api-docs</code> &nbsp;|&nbsp; <code>contracts/openapi.yaml</code> (OpenAPI 3.1.0) &nbsp;|&nbsp; <code>contracts/asyncapi.yaml</code> (AsyncAPI 3.0.0)
+    </div>
+  </section>
+
+  <!-- SLIDE 9 -->
+  <section class="slide" data-time="8:30–9:30" data-notes="Show real outputs from the Python / Google Colab notebook executed on our exported synthetic dataset (58 orders, 65 payments).">
+    <span class="tag">7 · Python &amp; Google Colab Analytics</span>
+    <h2>Sales &amp; Payment Data Analysis Insights</h2>
+    <div class="grid2">
+      <img src="../analytics/charts/01_daily_sales_trend.png" class="diag" style="max-height:330px" alt="Daily trend" />
+      <img src="../analytics/charts/04_payment_gateway_performance.png" class="diag" style="max-height:330px" alt="Payment stats" />
+    </div>
+    <div class="grid3" style="margin-top:16px">
+      <div class="kpi"><strong>ETB 1.23M</strong><span>Active Synthetic Revenue</span></div>
+      <div class="kpi"><strong>58 Orders</strong><span>46 Active · 12 Cancelled</span></div>
+      <div class="kpi"><strong>89.2%</strong><span>Sandbox Payment Success</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10 -->
+  <section class="slide" data-time="9:30–10:15" data-notes="Briefly show packaging (9 Dockerfiles + docker-compose.yml) and GitHub Actions CI/CD workflow plus automated test results.">
+    <span class="tag">8 · Packaging, CI/CD &amp; Testing</span>
+    <h2>Docker Compose, GitHub Actions &amp; Test Suite</h2>
+    <img src="diagrams/workflow-4-cicd.png" class="diag" style="max-height:240px" alt="CI/CD workflow" />
+    <div class="grid2" style="margin-top:16px">
+      <div class="box">
+        <h3>Container Packaging</h3>
+        <ul>
+          <li>9 individual Alpine <code>Dockerfile</code>s with healthchecks</li>
+          <li>7 persistent named volumes (<code>auth_data</code>, etc.)</li>
+          <li>Bridge network <code>abm-net</code> in <code>docker-compose.yml</code></li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Automated Test Verification</h3>
+        <ul>
+          <li><strong>30 / 30</strong> JS/MJS syntax checks passing</li>
+          <li><strong>13 / 13</strong> unit, contract &amp; E2E tests passing</li>
+          <li>Verified Saga rollback + Event delivery + PDF/XLSX</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11 -->
+  <section class="slide hero" data-time="10:15–14:00" data-notes="Switch to Chrome browser at http://localhost:3000 and run the 5-step live demo: (1) Search & Filter, (2) Customer Declined Checkout -> Saga Rollback, (3) Successful Checkout -> Event Notification, (4) Track Order, (5) Admin Dashboard + PDF/Excel Download + Component Monitor.">
+    <span class="tag">LIVE DEMO · 3–4 MINUTES</span>
+    <h1>Live Demonstration Plan</h1>
+    <div class="box" style="width:100%;max-width:960px;margin-top:10px;background:rgba(15,23,42,0.55)">
+      <ol style="font-size:1.08rem;line-height:1.85;margin:0;padding-left:24px;color:#f8fafc">
+        <li><strong>Shop &amp; Search:</strong> Browse storefront, filter by <em>Coffee &amp; Spices</em>, search "Yirgacheffe".</li>
+        <li><strong>Decline Test (Saga):</strong> Sign in as Customer → Add to cart → Select <em>Decline</em> → verify HTTP 402 &amp; stock restored!</li>
+        <li><strong>Succeed Checkout:</strong> Switch to <em>Chapa Sandbox (Succeed)</em> → Order confirmed → Check 🔔 Notification Bell.</li>
+        <li><strong>Public Tracking:</strong> Paste tracking code into <em>Track Order</em> → show live 5-step progress timeline.</li>
+        <li><strong>Admin Dashboard:</strong> Sign in as Admin → transition order status → <strong>Export PDF &amp; Excel (.xlsx)</strong> → open <em>Components &amp; Event Bus</em> tab + <code>/api-docs</code>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SLIDE 12 -->
+  <section class="slide" data-time="14:00–15:00" data-notes="Summarize individual component ownership, disclose AI assistance transparently per Section 10 rules, and invite questions.">
+    <span class="tag">9 · Ownership &amp; Academic Honesty</span>
+    <h2>Team Contribution &amp; Questions</h2>
+    <table>
+      <thead><tr><th>Member</th><th>Primary Component Owned</th><th>Live Defense Focus</th></tr></thead>
+      <tbody>
+        <tr><td>Member 1 — [Name]</td><td><code>api-gateway</code>, <code>auth-service</code>, DevOps</td><td>Proxy routing, JWT/scrypt RBAC, Docker &amp; CI</td></tr>
+        <tr><td>Member 2 — [Name]</td><td><code>catalog-service</code></td><td>Search/filters, admin CRUD, stock reservation</td></tr>
+        <tr><td>Member 3 — [Name]</td><td><code>cart-service</code> &amp; <code>payment-adapter</code></td><td>Adapter pattern, idempotency, Saga rollback</td></tr>
+        <tr><td>Member 4 — [Name]</td><td><code>order-service</code>, <code>event-bus</code>, <code>notification-service</code></td><td>State machine, AsyncAPI pub/sub, outbox</td></tr>
+        <tr><td>Member 5 — [Name]</td><td><code>report-service</code> &amp; Python/Colab</td><td>PDF 1.4/XLSX binary writers, pandas notebook</td></tr>
+      </tbody>
+    </table>
+    <div class="box" style="margin-top:16px">
+      <h3>Academic Honesty &amp; AI Disclosure</h3>
+      <p style="margin:0;color:#cbd5e1;font-size:0.9rem">All data &amp; payments are 100% synthetic/sandbox. Open-source libraries (Node.js built-ins, pandas, NumPy, OpenAPI, AsyncAPI) and AI scaffolding assistance (Google Antigravity) are explicitly cited in <code>tools/academic-honesty-and-citations.md</code>. Thank you — Questions?</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="notes-drawer" id="notesDrawer"></div>
+<div class="controls">
+  <div>
+    <button onclick="prevSlide()">← Prev</button>
+    <button onclick="nextSlide()">Next →</button>
+    <button onclick="toggleNotes()">📝 Speaker Notes (N)</button>
+  </div>
+  <div id="slideMeta" style="font-size:0.86rem;color:#cbd5e1">Slide 1 / 12 · 0:00–1:00</div>
+  <div style="font-size:0.78rem;color:#94a3b8">Use Arrow keys · Press P to print PDF</div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let idx = 0;
+  function show(i) {
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === idx));
+    const el = slides[idx];
+    document.getElementById('slideMeta').textContent = `Slide ${idx + 1} / ${slides.length} · ${el.dataset.time || ''}`;
+    document.getElementById('notesDrawer').textContent = `Speaker Note [${el.dataset.time}]: ${el.dataset.notes || ''}`;
+  }
+  function nextSlide() { show(idx + 1); }
+  function prevSlide() { show(idx - 1); }
+  function toggleNotes() { document.getElementById('notesDrawer').classList.toggle('open'); }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+    if (e.key.toLowerCase() === 'n') toggleNotes();
+    if (e.key.toLowerCase() === 'p') window.print();
+  });
+  show(0);
+</script>
+</body>
+</html>
