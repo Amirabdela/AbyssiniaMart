@@ -1,0 +1,114 @@
+asyncapi: 3.0.0
+info:
+  title: AbyssiniaMart Domain Events (AsyncAPI Contract)
+  version: 1.0.0
+  description: |
+    Asynchronous event contract for loose coupling between AbyssiniaMart components
+    via the Event Bus mediator (port 3008). Producers emit domain events without
+    knowing which subscribers consume them.
+servers:
+  eventBus:
+    host: localhost:3008
+    protocol: http
+    description: HTTP Pub/Sub Event Bus Mediator (docker-compose service `event-bus`)
+channels:
+  orderPlaced:
+    address: order.placed
+    messages:
+      OrderPlaced: { $ref: '#/components/messages/OrderPlacedEvent' }
+  orderStatusChanged:
+    address: order.status_changed
+    messages:
+      OrderStatusChanged: { $ref: '#/components/messages/OrderStatusChangedEvent' }
+  paymentSucceeded:
+    address: payment.succeeded
+    messages:
+      PaymentSucceeded: { $ref: '#/components/messages/PaymentEvent' }
+  paymentFailed:
+    address: payment.failed
+    messages:
+      PaymentFailed: { $ref: '#/components/messages/PaymentEvent' }
+  stockLow:
+    address: stock.low
+    messages:
+      StockLow: { $ref: '#/components/messages/StockLowEvent' }
+  userRegistered:
+    address: user.registered
+    messages:
+      UserRegistered: { $ref: '#/components/messages/UserRegisteredEvent' }
+operations:
+  publishOrderPlaced:
+    action: send
+    channel: { $ref: '#/components/channels/orderPlaced' }
+  consumeOrderPlaced:
+    action: receive
+    channel: { $ref: '#/components/channels/orderPlaced' }
+components:
+  channels:
+    orderPlaced: { $ref: '#/channels/orderPlaced' }
+  messages:
+    EventEnvelope:
+      payload:
+        type: object
+        required: [eventId, eventType, source, timestamp, correlationId, payload]
+        properties:
+          eventId: { type: string, format: uuid }
+          eventType: { type: string }
+          source: { type: string }
+          timestamp: { type: string, format: date-time }
+          correlationId: { type: string }
+          version: { type: string, default: '1.0' }
+          payload: { type: object }
+    OrderPlacedEvent:
+      summary: Emitted by order-service when a new order is persisted
+      payload:
+        type: object
+        properties:
+          orderId: { type: string }
+          orderNumber: { type: string }
+          trackingCode: { type: string }
+          userId: { type: string }
+          customerEmail: { type: string }
+          totalEtb: { type: number }
+          itemCount: { type: integer }
+    OrderStatusChangedEvent:
+      summary: Emitted by order-service when admin transitions order status
+      payload:
+        type: object
+        properties:
+          orderId: { type: string }
+          orderNumber: { type: string }
+          userId: { type: string }
+          customerEmail: { type: string }
+          previousStatus: { type: string }
+          newStatus: { type: string }
+          note: { type: string }
+    PaymentEvent:
+      summary: Emitted by payment-adapter on sandbox charge completion
+      payload:
+        type: object
+        properties:
+          transactionId: { type: string }
+          reference: { type: string }
+          orderNumber: { type: string }
+          provider: { type: string }
+          amountEtb: { type: number }
+          status: { type: string, enum: [SUCCEEDED, FAILED] }
+          customerEmail: { type: string }
+    StockLowEvent:
+      summary: Emitted by catalog-service when product stock falls to 5 or below
+      payload:
+        type: object
+        properties:
+          productId: { type: string }
+          sku: { type: string }
+          name: { type: string }
+          remainingStock: { type: integer }
+    UserRegisteredEvent:
+      summary: Emitted by auth-service when a new customer signs up
+      payload:
+        type: object
+        properties:
+          userId: { type: string }
+          email: { type: string }
+          fullName: { type: string }

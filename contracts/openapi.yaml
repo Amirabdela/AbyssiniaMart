@@ -1,0 +1,415 @@
+openapi: 3.1.0
+info:
+  title: AbyssiniaMart E-Commerce Platform API (Group 5 - P2)
+  version: 1.0.0
+  description: |
+    Master REST interface contract for the SWEG5107 Software Component Design project
+    (Addis Ababa Science and Technology University). Documents the provided interfaces
+    exposed through the API Gateway (port 3000) and routed to 8 independent backend components.
+    **Sandbox Notice:** All payments and user records are synthetic/sandbox only.
+servers:
+  - url: http://localhost:3000
+    description: API Gateway (local Windows or Docker Compose)
+tags:
+  - name: Gateway
+    description: Health aggregation and component topology
+  - name: Auth
+    description: Authentication & RBAC (auth-service, port 3001)
+  - name: Catalog
+    description: Product catalogue, search & stock (catalog-service, port 3002)
+  - name: Cart & Checkout
+    description: Cart & atomic checkout orchestration (cart-service, port 3003)
+  - name: Orders
+    description: Order management & status tracking (order-service, port 3004)
+  - name: Payments
+    description: Sandbox Payment Adapter (payment-adapter, port 3005)
+  - name: Notifications
+    description: Event-driven in-app, Email & SMS notifications (notification-service, port 3006)
+  - name: Reports
+    description: Sales analytics KPIs and PDF/Excel/CSV export (report-service, port 3007)
+  - name: Events
+    description: Lightweight Pub/Sub Event Bus (event-bus, port 3008)
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+        service: { type: string }
+        correlationId: { type: string }
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        fullName: { type: string }
+        role: { type: string, enum: [customer, admin] }
+        phone: { type: string }
+        createdAt: { type: string, format: date-time }
+    Product:
+      type: object
+      properties:
+        id: { type: string }
+        sku: { type: string }
+        name: { type: string }
+        description: { type: string }
+        category: { type: string }
+        priceEtb: { type: number }
+        stock: { type: integer }
+        imageUrl: { type: string }
+        rating: { type: number }
+        active: { type: boolean }
+    CartItem:
+      type: object
+      properties:
+        productId: { type: string }
+        name: { type: string }
+        priceEtb: { type: number }
+        quantity: { type: integer }
+        lineTotal: { type: number }
+    Order:
+      type: object
+      properties:
+        id: { type: string }
+        orderNumber: { type: string }
+        trackingCode: { type: string }
+        userId: { type: string }
+        status:
+          type: string
+          enum: [PENDING, PAID, PROCESSING, SHIPPED, DELIVERED, CANCELLED]
+        subtotalEtb: { type: number }
+        shippingEtb: { type: number }
+        taxEtb: { type: number }
+        totalEtb: { type: number }
+        paymentProvider: { type: string }
+        paymentReference: { type: string }
+        items:
+          type: array
+          items: { type: object }
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              status: { type: string }
+              note: { type: string }
+              timestamp: { type: string, format: date-time }
+    PaymentChargeRequest:
+      type: object
+      required: [amountEtb, provider, customerEmail]
+      properties:
+        orderNumber: { type: string }
+        amountEtb: { type: number, minimum: 1 }
+        currency: { type: string, default: ETB }
+        provider: { type: string, enum: [chapa-sandbox, telebirr-sandbox, card-sandbox] }
+        customerEmail: { type: string, format: email }
+        simulateOutcome:
+          type: string
+          enum: [success, decline]
+          default: success
+        paymentDetails:
+          type: object
+          properties:
+            phone: { type: string }
+            cardLast4: { type: string }
+    Notification:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        channel: { type: string, enum: [in_app, email, sms] }
+        eventType: { type: string }
+        title: { type: string }
+        message: { type: string }
+        isRead: { type: boolean }
+        createdAt: { type: string, format: date-time }
+paths:
+  /api/system/status:
+    get:
+      tags: [Gateway]
+      summary: Aggregate health and component interface metadata across all services
+      responses:
+        '200':
+          description: Health and provided/required interfaces of all 9 components
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new customer account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, fullName]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+                fullName: { type: string }
+                phone: { type: string }
+      responses:
+        '201': { description: Account created with JWT token }
+        '409': { description: Email already registered }
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate user and return signed JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200': { description: Authenticated user and bearer token }
+        '401': { description: Invalid credentials }
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      security: [{ BearerAuth: [] }]
+      summary: Get current authenticated user profile
+      responses:
+        '200': { description: User profile }
+  /api/auth/users:
+    get:
+      tags: [Auth]
+      security: [{ BearerAuth: [] }]
+      summary: List all users (admin only)
+      responses:
+        '200': { description: Array of users }
+  /api/catalog/products:
+    get:
+      tags: [Catalog]
+      summary: List and search products with filters
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: minPrice, in: query, schema: { type: number } }
+        - { name: maxPrice, in: query, schema: { type: number } }
+        - { name: inStock, in: query, schema: { type: boolean } }
+        - { name: sort, in: query, schema: { type: string, enum: [featured, price_asc, price_desc, rating, newest] } }
+      responses:
+        '200': { description: Filtered product list }
+    post:
+      tags: [Catalog]
+      security: [{ BearerAuth: [] }]
+      summary: Create a new product (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Product' }
+      responses:
+        '201': { description: Created product }
+  /api/catalog/products/{id}:
+    get:
+      tags: [Catalog]
+      summary: Get single product details
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Product object }
+        '404': { description: Not found }
+    put:
+      tags: [Catalog]
+      security: [{ BearerAuth: [] }]
+      summary: Update product (admin only)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Updated product }
+    delete:
+      tags: [Catalog]
+      security: [{ BearerAuth: [] }]
+      summary: Delete product (admin only)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Deleted product confirmation }
+  /api/catalog/categories:
+    get:
+      tags: [Catalog]
+      summary: List product categories with item counts
+      responses:
+        '200': { description: Categories list }
+  /api/catalog/inventory/reserve:
+    post:
+      tags: [Catalog]
+      summary: Reserve stock atomically for checkout (internal service interface)
+      responses:
+        '200': { description: Stock reserved }
+        '409': { description: Insufficient stock }
+  /api/cart:
+    get:
+      tags: [Cart & Checkout]
+      security: [{ BearerAuth: [] }]
+      summary: Get authenticated user cart with live catalog prices & totals
+      responses:
+        '200': { description: Cart summary }
+    delete:
+      tags: [Cart & Checkout]
+      security: [{ BearerAuth: [] }]
+      summary: Clear all items from cart
+      responses:
+        '200': { description: Empty cart }
+  /api/cart/items:
+    post:
+      tags: [Cart & Checkout]
+      security: [{ BearerAuth: [] }]
+      summary: Add item to cart
+      responses:
+        '200': { description: Updated cart }
+  /api/cart/items/{productId}:
+    patch:
+      tags: [Cart & Checkout]
+      security: [{ BearerAuth: [] }]
+      summary: Update item quantity
+      parameters: [{ name: productId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Updated cart }
+    delete:
+      tags: [Cart & Checkout]
+      security: [{ BearerAuth: [] }]
+      summary: Remove item from cart
+      parameters: [{ name: productId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Updated cart }
+  /api/cart/checkout:
+    post:
+      tags: [Cart & Checkout]
+      security: [{ BearerAuth: [] }]
+      summary: Execute orchestrated checkout (reserve stock -> charge sandbox payment -> create order -> publish events)
+      responses:
+        '201': { description: Order placed and payment confirmed }
+        '402': { description: Sandbox payment declined (stock automatically released) }
+  /api/orders:
+    get:
+      tags: [Orders]
+      security: [{ BearerAuth: [] }]
+      summary: List orders (customer sees own orders; admin sees all with filters)
+      responses:
+        '200': { description: Orders array }
+  /api/orders/track/{trackingCode}:
+    get:
+      tags: [Orders]
+      summary: Public order tracking timeline by tracking code or order number
+      parameters: [{ name: trackingCode, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Tracking timeline }
+        '404': { description: Tracking code not found }
+  /api/orders/{id}/status:
+    patch:
+      tags: [Orders]
+      security: [{ BearerAuth: [] }]
+      summary: Transition order status according to state machine (admin only)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Updated order with appended history entry }
+  /api/payments/providers:
+    get:
+      tags: [Payments]
+      summary: List available sandbox payment adapter providers
+      responses:
+        '200': { description: Providers array }
+  /api/payments/charge:
+    post:
+      tags: [Payments]
+      summary: Execute a sandbox payment transaction (idempotency supported via X-Idempotency-Key)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentChargeRequest' }
+      responses:
+        '201': { description: Payment transaction recorded }
+  /api/payments/transactions:
+    get:
+      tags: [Payments]
+      security: [{ BearerAuth: [] }]
+      summary: List payment transactions (admin only)
+      responses:
+        '200': { description: Transactions array }
+  /api/notifications:
+    get:
+      tags: [Notifications]
+      security: [{ BearerAuth: [] }]
+      summary: List notifications for current user (or all simulated Email/SMS outbox for admin)
+      responses:
+        '200': { description: Notifications list and unread count }
+  /api/notifications/{id}/read:
+    patch:
+      tags: [Notifications]
+      security: [{ BearerAuth: [] }]
+      summary: Mark a notification as read
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Updated notification }
+  /api/notifications/read-all:
+    post:
+      tags: [Notifications]
+      security: [{ BearerAuth: [] }]
+      summary: Mark all notifications as read for current user
+      responses:
+        '200': { description: Updated count }
+  /api/reports/sales:
+    get:
+      tags: [Reports]
+      security: [{ BearerAuth: [] }]
+      summary: Generate filtered sales report KPIs and breakdowns (admin only)
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Aggregated report JSON }
+  /api/reports/export/pdf:
+    get:
+      tags: [Reports]
+      security: [{ BearerAuth: [] }]
+      summary: Export filtered sales report as binary PDF 1.4 document (admin only)
+      responses:
+        '200':
+          description: PDF file download
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+  /api/reports/export/excel:
+    get:
+      tags: [Reports]
+      security: [{ BearerAuth: [] }]
+      summary: Export filtered sales report as multi-sheet Excel .xlsx workbook (admin only)
+      responses:
+        '200':
+          description: XLSX workbook download
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+  /api/reports/export/csv:
+    get:
+      tags: [Reports]
+      security: [{ BearerAuth: [] }]
+      summary: Export filtered sales orders as CSV (admin only)
+      responses:
+        '200':
+          description: CSV download
+          content:
+            text/csv:
+              schema: { type: string }
+  /api/events/log:
+    get:
+      tags: [Events]
+      security: [{ BearerAuth: [] }]
+      summary: View recent domain events published through the Event Bus (admin only)
+      responses:
+        '200': { description: Recent event log and subscriber delivery statuses }
