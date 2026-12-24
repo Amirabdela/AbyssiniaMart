@@ -1,0 +1,197 @@
+name: abyssiniamart-ecommerce
+
+services:
+  event-bus:
+    build:
+      context: .
+      dockerfile: services/event-bus/Dockerfile
+    container_name: abm-event-bus
+    ports:
+      - "3008:3008"
+    environment:
+      - EVENT_BUS_PORT=3008
+      - NOTIFICATION_SERVICE_URL=http://notification-service:3006
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
+    volumes:
+      - events_data:/data
+    networks:
+      - abm-net
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    container_name: abm-auth-service
+    ports:
+      - "3001:3001"
+    environment:
+      - AUTH_PORT=3001
+      - JWT_SECRET=${JWT_SECRET:-dev-sandbox-secret-change-in-production-sweg5107}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
+      - EVENT_BUS_URL=http://event-bus:3008
+    volumes:
+      - auth_data:/data
+    depends_on:
+      - event-bus
+    networks:
+      - abm-net
+
+  catalog-service:
+    build:
+      context: .
+      dockerfile: services/catalog-service/Dockerfile
+    container_name: abm-catalog-service
+    ports:
+      - "3002:3002"
+    environment:
+      - CATALOG_PORT=3002
+      - JWT_SECRET=${JWT_SECRET:-dev-sandbox-secret-change-in-production-sweg5107}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
+      - EVENT_BUS_URL=http://event-bus:3008
+    volumes:
+      - catalog_data:/data
+    depends_on:
+      - event-bus
+    networks:
+      - abm-net
+
+  order-service:
+    build:
+      context: .
+      dockerfile: services/order-service/Dockerfile
+    container_name: abm-order-service
+    ports:
+      - "3004:3004"
+    environment:
+      - ORDER_PORT=3004
+      - JWT_SECRET=${JWT_SECRET:-dev-sandbox-secret-change-in-production-sweg5107}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
+      - EVENT_BUS_URL=http://event-bus:3008
+    volumes:
+      - order_data:/data
+    depends_on:
+      - event-bus
+    networks:
+      - abm-net
+
+  payment-adapter:
+    build:
+      context: .
+      dockerfile: services/payment-adapter/Dockerfile
+    container_name: abm-payment-adapter
+    ports:
+      - "3005:3005"
+    environment:
+      - PAYMENT_PORT=3005
+      - PAYMENT_MODE=sandbox
+      - JWT_SECRET=${JWT_SECRET:-dev-sandbox-secret-change-in-production-sweg5107}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
+      - EVENT_BUS_URL=http://event-bus:3008
+    volumes:
+      - payment_data:/data
+    depends_on:
+      - event-bus
+    networks:
+      - abm-net
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+    container_name: abm-notification-service
+    ports:
+      - "3006:3006"
+    environment:
+      - NOTIFICATION_PORT=3006
+      - JWT_SECRET=${JWT_SECRET:-dev-sandbox-secret-change-in-production-sweg5107}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
+    volumes:
+      - notification_data:/data
+    networks:
+      - abm-net
+
+  cart-service:
+    build:
+      context: .
+      dockerfile: services/cart-service/Dockerfile
+    container_name: abm-cart-service
+    ports:
+      - "3003:3003"
+    environment:
+      - CART_PORT=3003
+      - JWT_SECRET=${JWT_SECRET:-dev-sandbox-secret-change-in-production-sweg5107}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
+      - CATALOG_SERVICE_URL=http://catalog-service:3002
+      - ORDER_SERVICE_URL=http://order-service:3004
+      - PAYMENT_SERVICE_URL=http://payment-adapter:3005
+    volumes:
+      - cart_data:/data
+    depends_on:
+      - catalog-service
+      - order-service
+      - payment-adapter
+    networks:
+      - abm-net
+
+  report-service:
+    build:
+      context: .
+      dockerfile: services/report-service/Dockerfile
+    container_name: abm-report-service
+    ports:
+      - "3007:3007"
+    environment:
+      - REPORT_PORT=3007
+      - JWT_SECRET=${JWT_SECRET:-dev-sandbox-secret-change-in-production-sweg5107}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
+      - CATALOG_SERVICE_URL=http://catalog-service:3002
+      - ORDER_SERVICE_URL=http://order-service:3004
+      - PAYMENT_SERVICE_URL=http://payment-adapter:3005
+    depends_on:
+      - catalog-service
+      - order-service
+      - payment-adapter
+    networks:
+      - abm-net
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: abm-api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - GATEWAY_PORT=3000
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - CATALOG_SERVICE_URL=http://catalog-service:3002
+      - CART_SERVICE_URL=http://cart-service:3003
+      - ORDER_SERVICE_URL=http://order-service:3004
+      - PAYMENT_SERVICE_URL=http://payment-adapter:3005
+      - NOTIFICATION_SERVICE_URL=http://notification-service:3006
+      - REPORT_SERVICE_URL=http://report-service:3007
+      - EVENT_BUS_URL=http://event-bus:3008
+    depends_on:
+      - auth-service
+      - catalog-service
+      - cart-service
+      - order-service
+      - payment-adapter
+      - notification-service
+      - report-service
+      - event-bus
+    networks:
+      - abm-net
+
+volumes:
+  events_data:
+  auth_data:
+  catalog_data:
+  cart_data:
+  order_data:
+  payment_data:
+  notification_data:
+
+networks:
+  abm-net:
+    driver: bridge

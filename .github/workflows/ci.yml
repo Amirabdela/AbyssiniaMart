@@ -1,0 +1,60 @@
+name: AbyssiniaMart CI/CD
+
+on:
+  push:
+    branches: [ main, develop, 'feat/**' ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  node-quality-and-tests:
+    name: Node.js 22 Syntax, Unit, Contract & E2E Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check JS syntax across all components
+        run: npm run check
+
+      - name: Run unit tests (all reusable components)
+        run: node --no-warnings --test tests/unit/*.test.js
+
+      - name: Run end-to-end integration & contract tests
+        run: node --no-warnings --test tests/integration/*.test.js
+
+  python-analytics-validation:
+    name: Python / Colab Data Analytics Pipeline Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install analytics libraries
+        run: pip install pandas numpy matplotlib seaborn pyyaml
+
+      - name: Validate OpenAPI & AsyncAPI YAML syntax
+        run: |
+          python -c "import yaml; yaml.safe_load(open('contracts/openapi.yaml')); yaml.safe_load(open('contracts/asyncapi.yaml')); print('YAML Contracts Valid!')"
+
+      - name: Run Python sales analysis script
+        run: python analytics/analyze_sales.py
+
+  docker-build-validation:
+    name: Validate Docker Compose & Component Images
+    runs-on: ubuntu-latest
+    needs: [ node-quality-and-tests, python-analytics-validation ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate docker-compose configuration
+        run: docker compose config -q
+
+      - name: Build all 9 component container images
+        run: docker compose build
