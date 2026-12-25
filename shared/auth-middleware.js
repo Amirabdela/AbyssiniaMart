@@ -9,12 +9,22 @@ import { HttpError } from './http.js';
  */
 const DEFAULT_SECRET = 'dev-sandbox-secret-change-in-production-sweg5107';
 const DEFAULT_INTERNAL_KEY = 'internal-service-token-sweg5107';
+let warnedDefaultSecret = false;
+let warnedDefaultInternalKey = false;
 
 export function getJwtSecret() {
+  if (!process.env.JWT_SECRET && !warnedDefaultSecret) {
+    warnedDefaultSecret = true;
+    console.warn('[auth-middleware] Using default sandbox JWT_SECRET. Set JWT_SECRET in production.');
+  }
   return process.env.JWT_SECRET || DEFAULT_SECRET;
 }
 
 export function getInternalApiKey() {
+  if (!process.env.INTERNAL_API_KEY && !warnedDefaultInternalKey) {
+    warnedDefaultInternalKey = true;
+    console.warn('[auth-middleware] Using default sandbox INTERNAL_API_KEY. Set INTERNAL_API_KEY in production.');
+  }
   return process.env.INTERNAL_API_KEY || DEFAULT_INTERNAL_KEY;
 }
 
@@ -74,6 +84,15 @@ export function verifyJwt(token) {
     throw new HttpError(401, 'Invalid authentication token format', 'INVALID_TOKEN');
   }
   const [header, body, sig] = parts;
+  let parsedHeader;
+  try {
+    parsedHeader = JSON.parse(base64UrlDecode(header));
+  } catch {
+    throw new HttpError(401, 'Malformed token header', 'INVALID_TOKEN');
+  }
+  if (parsedHeader?.alg !== 'HS256') {
+    throw new HttpError(401, 'Unsupported token algorithm', 'INVALID_TOKEN');
+  }
   const expectedSig = crypto
     .createHmac('sha256', getJwtSecret())
     .update(`${header}.${body}`)
@@ -135,8 +154,13 @@ export function requireRole(headers = {}, allowedRoles = []) {
 }
 
 export function isInternalRequest(headers = {}) {
-  const key = headers['x-internal-key'] || headers['X-Internal-Key'];
-  return Boolean(key && key === getInternalApiKey());
+  const key = String(headers['x-internal-key'] || headers['X-Internal-Key'] || '');
+  const expected = getInternalApiKey();
+  if (!key || !expected) return false;
+  const keyBuf = Buffer.from(key);
+  const expBuf = Buffer.from(expected);
+  if (keyBuf.length !== expBuf.length) return false;
+  return crypto.timingSafeEqual(keyBuf, expBuf);
 }
 
 export function requireAuthOrInternal(headers = {}) {

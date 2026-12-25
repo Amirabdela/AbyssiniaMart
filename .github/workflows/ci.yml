@@ -39,9 +39,22 @@ jobs:
       - name: Install analytics libraries
         run: pip install pandas numpy matplotlib seaborn pyyaml
 
-      - name: Validate OpenAPI & AsyncAPI YAML syntax
+      - name: Validate OpenAPI 3.1 & AsyncAPI 3.0 contract structure
         run: |
-          python -c "import yaml; yaml.safe_load(open('contracts/openapi.yaml')); yaml.safe_load(open('contracts/asyncapi.yaml')); print('YAML Contracts Valid!')"
+          python - <<'PY'
+          import yaml
+          oa = yaml.safe_load(open('contracts/openapi.yaml', encoding='utf-8'))
+          assert oa.get('openapi') == '3.1.0', 'Expected OpenAPI 3.1.0'
+          oa_paths = len(oa.get('paths', {}))
+          assert oa_paths >= 35, f'Incomplete OpenAPI paths: {oa_paths}'
+          aa = yaml.safe_load(open('contracts/asyncapi.yaml', encoding='utf-8'))
+          assert aa.get('asyncapi') == '3.0.0', 'Expected AsyncAPI 3.0.0'
+          aa_channels = len(aa.get('channels', {}))
+          aa_ops = len(aa.get('operations', {}))
+          assert aa_channels == 7, f'Expected 7 AsyncAPI channels, got {aa_channels}'
+          assert aa_ops == 14, f'Expected 14 AsyncAPI operations, got {aa_ops}'
+          print(f'Contracts Valid! OpenAPI paths={oa_paths}, AsyncAPI channels={aa_channels}, operations={aa_ops}')
+          PY
 
       - name: Run Python sales analysis script
         run: python analytics/analyze_sales.py

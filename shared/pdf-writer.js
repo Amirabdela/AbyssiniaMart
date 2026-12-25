@@ -10,7 +10,13 @@
 
 function escapePdfText(value) {
   return String(value ?? '')
-    .replace(/[^\x20-\x7E]/g, '?') // Base-14 WinAnsi safe ASCII subset
+    .replace(/[\u00B7\u2022]/g, '-') // middle dot / bullet -> ASCII hyphen
+    .replace(/[\u2013\u2014]/g, '-') // en/em dash
+    .replace(/[\u2018\u2019]/g, "'") // smart single quotes
+    .replace(/[\u201C\u201D]/g, '"') // smart double quotes
+    .replace(/\u2026/g, '...')       // ellipsis
+    .replace(/\u2192/g, '->')        // right arrow
+    .replace(/[^\x20-\x7E]/g, '?')   // Base-14 WinAnsi safe ASCII subset
     .replace(/\\/g, '\\\\')
     .replace(/\(/g, '\\(')
     .replace(/\)/g, '\\)');
@@ -184,7 +190,6 @@ export function generatePdfReport({
     cmds.push(`${rgb('#CBD5E1')} RG 0.5 w ${marginX} 30 m ${pageW - marginX} 30 l S`);
     cmds.push('BT');
     cmds.push(`/F1 7.5 Tf ${rgb('#64748B')} rg ${marginX} 18 Td (${escapePdfText(footerText)}) Tj`);
-    current = cmds;
     cmds.push('ET');
     cmds.push('BT');
     cmds.push(`/F1 7.5 Tf ${rgb('#475569')} rg ${pageW - marginX - 58} 18 Td (Page ${idx + 1} of ${totalPages}) Tj`);

@@ -15,8 +15,7 @@ function listen(server) {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
 }
 
-test('END-TO-END integration: all 9 components communicate via Gateway, Saga rollback works, events deliver, and PDF/XLSX export succeeds', async () => {
-  // Boot notification-service first so event-bus can register it
+test('END-TO-END integration: 9 components, Saga rollback, event delivery, filtered reports, cancel refund, and PDF/XLSX export', async () => {
   const notif = createNotificationApp({ dbPath: ':memory:' });
   const notifPort = await listen(notif.server);
   const notifUrl = `http://127.0.0.1:${notifPort}`;
@@ -31,11 +30,16 @@ test('END-TO-END integration: all 9 components communicate via Gateway, Saga rol
   const catalog = createCatalogApp({ dbPath: ':memory:', publishEvent: createEventPublisher('catalog-service', busUrl) });
   const catalogPort = await listen(catalog.server);
 
-  const order = createOrderApp({ dbPath: ':memory:', publishEvent: createEventPublisher('order-service', busUrl) });
-  const orderPort = await listen(order.server);
-
   const payment = createPaymentApp({ dbPath: ':memory:', publishEvent: createEventPublisher('payment-adapter', busUrl) });
   const paymentPort = await listen(payment.server);
+
+  const order = createOrderApp({
+    dbPath: ':memory:',
+    publishEvent: createEventPublisher('order-service', busUrl),
+    catalogUrl: `http://127.0.0.1:${catalogPort}`,
+    paymentUrl: `http://127.0.0.1:${paymentPort}`,
+  });
+  const orderPort = await listen(order.server);
 
   const cart = createCartApp({
     dbPath: ':memory:',
@@ -121,7 +125,6 @@ test('END-TO-END integration: all 9 components communicate via Gateway, Saga rol
     const paid = await paidRes.json();
     assert.equal(paid.order.status, 'PAID');
 
-    // Stock decremented permanently by 3
     const stockAfterPaid = (await (await fetch(`${gw}/api/catalog/products/prd-coffee-yirg`)).json()).product.stock;
     assert.equal(stockAfterPaid, stockBefore - 3);
 
@@ -129,17 +132,24 @@ test('END-TO-END integration: all 9 components communicate via Gateway, Saga rol
     const inbox = await (await fetch(`${gw}/api/notifications`, { headers: custHeaders })).json();
     assert.ok(inbox.notifications.some((n) => n.eventType === 'order.placed' && n.title.includes(paid.order.orderNumber)));
 
-    // 8. Admin login, inspect reports, export PDF & Excel .xlsx
+    // 8. Admin login, inspect reports (including filtered payment KPI consistency), export PDF & XLSX
     const adm = await (await fetch(`${gw}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: 'admin@abyssiniamart.et', password: 'Admin@123' }),
     })).json();
-    const admHeaders = { Authorization: `Bearer ${adm.token}` };
+    const admHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${adm.token}` };
 
-    const reportJson = await (await fetch(`${gw}/api/reports/sales`, { headers: admHeaders })).json();
-    assert.equal(reportJson.report.kpis.activeOrders, 1);
-    assert.equal(reportJson.report.kpis.totalUnitsSold, 3);
+    const reportAll = await (await fetch(`${gw}/api/reports/sales`, { headers: admHeaders })).json();
+    assert.equal(reportAll.report.kpis.activeOrders, 1);
+    assert.equal(reportAll.report.kpis.totalUnitsSold, 3);
+    assert.equal(reportAll.report.kpis.paymentAttempts, 2); // 1 declined + 1 succeeded
+
+    // Filtering to Electronics excludes Coffee & Spices order AND its payment attempt!
+    const reportElec = await (await fetch(`${gw}/api/reports/sales?category=Electronics`, { headers: admHeaders })).json();
+    assert.equal(reportElec.report.kpis.totalOrders, 0);
+    assert.equal(reportElec.report.kpis.paymentAttempts, 0);
+    assert.equal(reportElec.report.kpis.paymentSuccessRatePct, 0);
 
     const pdfRes = await fetch(`${gw}/api/reports/export/pdf`, { headers: admHeaders });
     assert.equal(pdfRes.status, 200);
@@ -157,6 +167,26 @@ test('END-TO-END integration: all 9 components communicate via Gateway, Saga rol
     // 9. Public order tracking works
     const track = await (await fetch(`${gw}/api/orders/track/${paid.order.trackingCode}`)).json();
     assert.equal(track.tracking.orderNumber, paid.order.orderNumber);
+
+    // 10. Public caller cannot invoke payment charge directly through gateway without admin auth
+    const pubCharge = await fetch(`${gw}/api/payments/charge`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amountEtb: 100, provider: 'chapa-sandbox', customerEmail: 'spoof@example.et' }),
+    });
+    assert.equal(pubCharge.status, 401);
+
+    // 11. Admin cancels PAID order -> stock is restored AND payment is refunded!
+    const cancelRes = await fetch(`${gw}/api/orders/${paid.order.id}/status`, {
+      method: 'PATCH',
+      headers: admHeaders,
+      body: JSON.stringify({ status: 'CANCELLED', note: 'E2E cancellation compensation check' }),
+    });
+    assert.equal(cancelRes.status, 200);
+    const stockAfterCancel = (await (await fetch(`${gw}/api/catalog/products/prd-coffee-yirg`)).json()).product.stock;
+    assert.equal(stockAfterCancel, stockBefore, 'Cancelling a paid order must restore inventory');
+    const txAfterCancel = await (await fetch(`${gw}/api/payments/transactions?status=REFUNDED`, { headers: admHeaders })).json();
+    assert.ok(txAfterCancel.transactions.some((t) => t.reference === paid.payment.reference && t.status === 'REFUNDED'));
   } finally {
     [gateway, report, cart, payment, order, catalog, auth, bus, notif].forEach((s) => s.server?.close());
     [cart, payment, order, catalog, auth, bus, notif].forEach((s) => s.close?.());

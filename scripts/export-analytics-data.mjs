@@ -8,8 +8,10 @@ import { generateCsv } from '../shared/csv-writer.js';
 import { generateXlsxWorkbook } from '../shared/xlsx-writer.js';
 
 /**
- * Exports synthetic datasets from isolated component SQLite databases directly into
- * analytics/data/ so the Python / Google Colab notebook (and Power BI) can consume them.
+ * Offline batch export utility: exports synthetic datasets from isolated component SQLite
+ * databases directly into analytics/data/ so the Python / Google Colab notebook (and Power BI)
+ * can consume them without manual HTTP pagination. (Live admin CSV/PDF/XLSX exports go through
+ * report-service REST endpoints.)
  */
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -18,15 +20,23 @@ const DATA_DIR = path.join(ROOT, 'data');
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-// If databases aren't populated yet, spin up temporary in-memory apps + run deterministic generator
-const hasDb = fs.existsSync(path.join(DATA_DIR, 'orders.db'));
+// Fail fast with an actionable message if databases have not been initialized/seeded yet
+const requiredDbs = ['catalog.db', 'orders.db', 'payments.db'];
+const missingDbs = requiredDbs.filter((f) => !fs.existsSync(path.join(DATA_DIR, f)));
+if (missingDbs.length > 0) {
+  console.error(
+    `[export] Missing database file(s) in ${DATA_DIR}: ${missingDbs.join(', ')}.\n` +
+      `         Start the platform once (npm start / start.bat) or run scripts/seed-data.mjs first so empty datasets are not written.`
+  );
+  process.exit(1);
+}
 
 let orders = [];
 let orderItems = [];
 let payments = [];
 let products = [];
 
-if (hasDb) {
+{
   const cat = createCatalogApp({ dataDir: DATA_DIR });
   const ord = createOrderApp({ dataDir: DATA_DIR });
   const pay = createPaymentApp({ dataDir: DATA_DIR });

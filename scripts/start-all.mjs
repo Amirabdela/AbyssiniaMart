@@ -55,6 +55,14 @@ async function main() {
     ...process.env,
     DATA_DIR: dataDir,
     NODE_NO_WARNINGS: '1',
+    AUTH_SERVICE_URL: 'http://localhost:3001',
+    CATALOG_SERVICE_URL: 'http://localhost:3002',
+    CART_SERVICE_URL: 'http://localhost:3003',
+    ORDER_SERVICE_URL: 'http://localhost:3004',
+    PAYMENT_SERVICE_URL: 'http://localhost:3005',
+    NOTIFICATION_SERVICE_URL: 'http://localhost:3006',
+    REPORT_SERVICE_URL: 'http://localhost:3007',
+    EVENT_BUS_URL: 'http://localhost:3008',
   };
 
   for (const svc of SERVICES) {

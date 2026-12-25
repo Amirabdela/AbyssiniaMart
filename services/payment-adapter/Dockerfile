@@ -3,6 +3,8 @@ WORKDIR /app
 COPY package.json ./
 COPY shared ./shared
 COPY services/payment-adapter ./services/payment-adapter
+RUN mkdir -p /data && chown -R node:node /data
+USER node
 VOLUME ["/data"]
 ENV DATA_DIR=/data
 EXPOSE 3005

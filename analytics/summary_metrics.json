@@ -2,19 +2,28 @@
   "total_orders": 58,
   "active_orders": 46,
   "cancelled_orders": 12,
+  "total_order_items": 122,
+  "total_products": 14,
+  "total_units_sold_active": 148,
   "cancellation_rate_pct": 20.7,
   "total_revenue_etb": 1229276.5,
+  "succeeded_payment_volume_etb": 1570780.0,
+  "cancelled_paid_amount_etb": 341503.5,
   "avg_order_value_etb": 26723.4,
   "median_order_value_etb": 14823.5,
   "payment_attempts": 65,
   "payment_success_rate_pct": 89.2,
-  "low_stock_skus": [
+  "calendar_days_span": 44,
+  "low_stock_critical_skus_le5": [
+    "ELC-PWR-20K"
+  ],
+  "low_stock_watch_skus_le10": [
     "ELC-LP14-I7",
     "ELC-PWR-20K"
   ],
   "top_category": "Electronics",
   "top_city": "Addis Ababa",
-  "trend_slope_etb_per_day": 1224.33,
+  "trend_slope_etb_per_day": 896.78,
   "provider_breakdown": [
     {
       "provider": "card-sandbox",

@@ -61,6 +61,22 @@ test('catalog-service search, filters, admin CRUD, and atomic stock reserve/rele
     assert.equal(rel.status, 200);
     const after = await (await fetch(`${base}/catalog/products/${prod.id}`)).json();
     assert.equal(after.product.stock, 6);
+
+    // PUT updates SKU and rejects non-finite/negative price
+    const skuUpdate = await fetch(`${base}/catalog/products/${prod.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ sku: 'TST-001-REV2', priceEtb: 950 }),
+    });
+    assert.equal(skuUpdate.status, 200);
+    assert.equal((await skuUpdate.json()).product.sku, 'TST-001-REV2');
+
+    const badPrice = await fetch(`${base}/catalog/products/${prod.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ priceEtb: 'not-a-number' }),
+    });
+    assert.equal(badPrice.status, 400);
   } finally {
     server.close();
     close();

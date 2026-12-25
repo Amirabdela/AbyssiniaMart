@@ -143,6 +143,7 @@ export function createPaymentApp(options = {}) {
   });
 
   router.post('/payments/charge', async ({ body, headers, correlationId }) => {
+    if (!isInternalRequest(headers)) requireRole(headers, ['admin']);
     const providerId = String(body.provider || 'chapa-sandbox');
     const adapter = adapters.get(providerId);
     if (!adapter) {
@@ -208,6 +209,7 @@ export function createPaymentApp(options = {}) {
           provider: tx.provider,
           amountEtb: tx.amountEtb,
           status: tx.status,
+          userId: body.userId || null,
           customerEmail: tx.customerEmail,
           failureReason: tx.failureReason,
         },
@@ -216,6 +218,47 @@ export function createPaymentApp(options = {}) {
     }
 
     return { status: 201, body: { transaction: tx } };
+  });
+
+  // Compensating / admin refund endpoint for Saga rollback or order cancellation
+  router.post('/payments/refund', async ({ body, headers, correlationId }) => {
+    if (!isInternalRequest(headers)) requireRole(headers, ['admin']);
+    const reference = String(body.reference || '').trim();
+    const transactionId = String(body.transactionId || '').trim();
+    const reason = String(body.reason || 'Saga compensation rollback / order cancellation').trim();
+    if (!reference && !transactionId) {
+      throw new HttpError(400, 'reference or transactionId is required', 'VALIDATION_ERROR');
+    }
+    const row = transactionId
+      ? db.prepare('SELECT * FROM transactions WHERE id = ?').get(transactionId)
+      : db.prepare('SELECT * FROM transactions WHERE reference = ?').get(reference);
+    if (!row) throw new HttpError(404, 'Transaction not found', 'NOT_FOUND');
+    if (row.status === 'REFUNDED') {
+      return { status: 200, body: { transaction: mapTx(row), alreadyRefunded: true } };
+    }
+    if (row.status !== 'SUCCEEDED') {
+      throw new HttpError(409, `Cannot refund transaction in status ${row.status}`, 'INVALID_STATE');
+    }
+    db.prepare('UPDATE transactions SET status = ?, failure_reason = ? WHERE id = ?').run('REFUNDED', reason, row.id);
+    const updated = mapTx(db.prepare('SELECT * FROM transactions WHERE id = ?').get(row.id));
+    if (!body.suppressEvent) {
+      await publishEvent(
+        'payment.refunded',
+        {
+          transactionId: updated.id,
+          reference: updated.reference,
+          orderNumber: updated.orderNumber,
+          provider: updated.provider,
+          amountEtb: updated.amountEtb,
+          status: updated.status,
+          userId: body.userId || null,
+          customerEmail: updated.customerEmail,
+          failureReason: reason,
+        },
+        correlationId
+      );
+    }
+    return { status: 200, body: { transaction: updated } };
   });
 
   router.get('/payments/transactions', async ({ headers, query }) => {
@@ -295,11 +338,13 @@ export function createPaymentApp(options = {}) {
       mode: 'sandbox-only (no real money)',
       providedInterfaces: [
         'IPaymentProviders (GET /payments/providers)',
-        'IPaymentCharge (POST /payments/charge — idempotent)',
+        'IPaymentCharge (POST /payments/charge — idempotent, internal/admin)',
+        'IPaymentRefund (POST /payments/refund — compensating rollback)',
         'IPaymentLedger (GET /payments/transactions)',
       ],
-      requiredInterfaces: ['IEventPublish (payment.succeeded / payment.failed -> event-bus)'],
+      requiredInterfaces: ['IEventPublish (payment.succeeded / payment.failed / payment.refunded -> event-bus)'],
       reusedAdapters: ['ChapaSandboxAdapter', 'TelebirrSandboxAdapter', 'CardSandboxAdapter'],
+      contract: 'contracts/openapi.yaml#/paths/~1api~1payments~1providers',
       database: 'SQLite (payments.db)',
     },
   });

@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createRouter, createServiceServer, HttpError } from '../../shared/http.js';
 import { createLogger } from '../../shared/logger.js';
 import { isInternalRequest, requireAuth, requireRole } from '../../shared/auth-middleware.js';
+import { callService } from '../../shared/service-client.js';
 import { createEventPublisher } from '../../shared/event-client.js';
 
 /**
@@ -28,6 +29,8 @@ export function createOrderApp(options = {}) {
   if (dbPath !== ':memory:') fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
   const publishEvent = options.publishEvent || createEventPublisher('order-service');
+  const catalogUrl = options.catalogUrl ?? process.env.CATALOG_SERVICE_URL ?? null;
+  const paymentUrl = options.paymentUrl ?? process.env.PAYMENT_SERVICE_URL ?? null;
 
   const db = new DatabaseSync(dbPath);
   db.exec(`
@@ -256,6 +259,30 @@ export function createOrderApp(options = {}) {
 
     const updated = mapOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(row.id));
 
+    // When cancelling a paid order, compensate inventory & payment when downstream URLs are configured
+    if (nextStatus === 'CANCELLED' && row.status !== 'PENDING') {
+      if (catalogUrl && updated.items.length > 0) {
+        await callService(catalogUrl, '/catalog/inventory/release', {
+          method: 'POST',
+          body: { items: updated.items.map((i) => ({ productId: i.productId, quantity: Number(i.quantity || 1) })) },
+          correlationId,
+          internal: true,
+        }).catch((err) => logger.warn('cancel_stock_release_failed', { orderId: updated.id, error: err.message }));
+      }
+      if (paymentUrl && updated.paymentReference) {
+        await callService(paymentUrl, '/payments/refund', {
+          method: 'POST',
+          body: {
+            reference: updated.paymentReference,
+            userId: updated.userId,
+            reason: `Order ${updated.orderNumber} cancelled: ${note}`,
+          },
+          correlationId,
+          internal: true,
+        }).catch((err) => logger.warn('cancel_payment_refund_failed', { orderId: updated.id, error: err.message }));
+      }
+    }
+
     await publishEvent(
       'order.status_changed',
       {
@@ -323,7 +350,12 @@ export function createOrderApp(options = {}) {
         'IOrderTracking (GET /orders/track/:trackingCode)',
         'IOrderStatusAdmin (PATCH /orders/:id/status)',
       ],
-      requiredInterfaces: ['IEventPublish (order.placed, order.status_changed -> event-bus)'],
+      requiredInterfaces: [
+        'IEventPublish (order.placed, order.status_changed -> event-bus)',
+        'IInventoryReserve release (catalog-service, on cancel)',
+        'IPaymentRefund (payment-adapter, on cancel)',
+      ],
+      contract: 'contracts/openapi.yaml#/paths/~1api~1orders',
       database: 'SQLite (orders.db)',
     },
   });

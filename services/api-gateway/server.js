@@ -98,16 +98,35 @@ export function createGatewayApp(options = {}) {
     };
   });
 
+  const BLOCKED_EXTERNAL_ROUTES = [
+    '/api/auth/seed-user',
+    '/api/orders/seed',
+    '/api/payments/seed',
+    '/api/catalog/inventory/release',
+    '/api/events/publish',
+    '/api/events/consume',
+  ];
+
+  function isBlockedExternalRoute(pathname) {
+    const normalized = pathname.replace(/\/+$/, '') || '/';
+    return BLOCKED_EXTERNAL_ROUTES.includes(normalized);
+  }
+
   function proxyRequest(req, res, targetBase, stripPrefix, correlationId) {
     const parsedTarget = new URL(targetBase);
     const strippedPath = req.url.replace(/^\/api/, '') || '/';
+    const forwardHeaders = { ...req.headers };
+    // Never allow external callers to spoof internal service-to-service credentials
+    for (const h of Object.keys(forwardHeaders)) {
+      if (h.toLowerCase() === 'x-internal-key') delete forwardHeaders[h];
+    }
     const optionsReq = {
       hostname: parsedTarget.hostname,
       port: parsedTarget.port || (parsedTarget.protocol === 'https:' ? 443 : 80),
       path: stripPrefix ? strippedPath : req.url,
       method: req.method,
       headers: {
-        ...req.headers,
+        ...forwardHeaders,
         host: parsedTarget.host,
         'x-correlation-id': correlationId,
       },
@@ -166,7 +185,18 @@ export function createGatewayApp(options = {}) {
       requiredInterfaces: services.map((s) => `${s.name} (${s.target})`),
     },
     fallback: async (req, res, url, correlationId) => {
-      // 1. Proxy /api/* to matching microservice
+      // 1. Block internal-only routes from public gateway access, then proxy /api/*
+      if (isBlockedExternalRoute(url.pathname)) {
+        sendJson(res, 403, {
+          error: {
+            code: 'INTERNAL_ONLY',
+            message: `Route ${url.pathname} is restricted to internal service-to-service communication.`,
+          },
+          service: 'api-gateway',
+          correlationId,
+        });
+        return;
+      }
       for (const svc of services) {
         if (url.pathname === svc.prefix || url.pathname.startsWith(`${svc.prefix}/`)) {
           proxyRequest(req, res, svc.target, true, correlationId);

@@ -178,7 +178,7 @@ export function createNotificationApp(options = {}) {
       case 'payment.succeeded':
         createdIds.push(
           insertNotification({
-            userId: null,
+            userId: payload.userId || null,
             recipient: payload.customerEmail || 'customer',
             channel: 'email',
             eventType,
@@ -192,12 +192,35 @@ export function createNotificationApp(options = {}) {
       case 'payment.failed':
         createdIds.push(
           insertNotification({
-            userId: null,
+            userId: payload.userId || null,
             recipient: payload.customerEmail || 'customer',
             channel: 'email',
             eventType,
             title: `[Simulated Email] Payment Failed (${payload.orderNumber || 'Checkout'})`,
             message: `Sandbox charge via ${payload.provider} failed: ${payload.failureReason || 'Declined'}. Reserved stock was released.`,
+            createdAt: timestamp,
+          })
+        );
+        break;
+
+      case 'payment.refunded':
+        createdIds.push(
+          insertNotification({
+            userId: payload.userId || null,
+            recipient: payload.customerEmail || 'customer',
+            channel: 'email',
+            eventType,
+            title: `[Simulated Email] Payment Refunded (${payload.reference})`,
+            message: `Sandbox payment of ${Number(payload.amountEtb || 0).toLocaleString()} ETB via ${payload.provider} was refunded: ${payload.failureReason || 'Saga rollback / cancellation'}.`,
+            createdAt: timestamp,
+          }),
+          insertNotification({
+            userId: payload.userId || null,
+            recipient: payload.customerEmail || 'customer',
+            channel: 'in_app',
+            eventType,
+            title: `Refund Issued: ${payload.orderNumber || payload.reference}`,
+            message: `ETB ${Number(payload.amountEtb || 0).toLocaleString()} sandbox charge was refunded automatically.`,
             createdAt: timestamp,
           })
         );
@@ -321,6 +344,7 @@ export function createNotificationApp(options = {}) {
         'INotificationInbox (GET /notifications, PATCH /notifications/:id/read)',
       ],
       requiredInterfaces: ['None (pure event consumer / reusable sink)'],
+      contract: 'contracts/asyncapi.yaml',
       database: 'SQLite (notifications.db)',
     },
   });

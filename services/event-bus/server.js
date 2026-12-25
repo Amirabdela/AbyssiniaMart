@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { createRouter, createServiceServer, HttpError } from '../../shared/http.js';
 import { createLogger } from '../../shared/logger.js';
-import { isInternalRequest, requireRole } from '../../shared/auth-middleware.js';
+import { getInternalApiKey, isInternalRequest, requireRole } from '../../shared/auth-middleware.js';
 
 /**
  * EVENT-BUS COMPONENT (Port 3008)
@@ -52,43 +52,57 @@ export function createEventBusApp(options = {}) {
     return pattern === eventType;
   }
 
+  /**
+   * Dispatches an event to all matching subscribers.
+   * Delivery is intentionally awaited (bounded timeout + 1 retry) so event audit logs
+   * immediately reflect subscriber delivery status for deterministic testing and demos.
+   */
   async function dispatchEvent(event) {
     const subs = db.prepare('SELECT * FROM subscriptions').all();
     const deliveries = [];
+    const internalKey = getInternalApiKey();
 
     for (const sub of subs) {
       if (!matchesPattern(sub.event_pattern, event.eventType)) continue;
       const started = Date.now();
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3500);
-        const res = await fetch(sub.target_url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Correlation-Id': event.correlationId || '',
-            'X-Internal-Key': process.env.INTERNAL_API_KEY || 'internal-service-token-sweg5107',
-          },
-          body: JSON.stringify(event),
-          signal: controller.signal,
-        });
-        clearTimeout(timer);
-        deliveries.push({
-          subscriber: sub.subscriber_name,
-          url: sub.target_url,
-          status: res.ok ? 'delivered' : 'failed',
-          httpStatus: res.status,
-          durationMs: Date.now() - started,
-        });
-      } catch (err) {
-        deliveries.push({
-          subscriber: sub.subscriber_name,
-          url: sub.target_url,
-          status: 'unreachable',
-          error: err.message,
-          durationMs: Date.now() - started,
-        });
+      let lastErr = null;
+      let delivered = false;
+      let httpStatus = null;
+
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3500);
+          const res = await fetch(sub.target_url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Correlation-Id': event.correlationId || '',
+              'X-Internal-Key': internalKey,
+            },
+            body: JSON.stringify(event),
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
+          httpStatus = res.status;
+          if (res.ok) {
+            delivered = true;
+            break;
+          }
+          lastErr = `HTTP ${res.status}`;
+        } catch (err) {
+          lastErr = err.message;
+        }
       }
+
+      deliveries.push({
+        subscriber: sub.subscriber_name,
+        url: sub.target_url,
+        status: delivered ? 'delivered' : httpStatus !== null ? 'failed' : 'unreachable',
+        ...(httpStatus !== null ? { httpStatus } : {}),
+        ...(delivered ? {} : { error: lastErr }),
+        durationMs: Date.now() - started,
+      });
     }
     return deliveries;
   }

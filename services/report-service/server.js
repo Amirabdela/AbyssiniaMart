@@ -33,12 +33,26 @@ export function createReportApp(options = {}) {
     ]);
 
     let orders = ordersRes.orders || [];
-    const transactions = paymentsRes.transactions || [];
+    let transactions = paymentsRes.transactions || [];
     const products = catalogRes.products || [];
     const categoryFilter = query.category && query.category !== 'all' ? query.category : null;
+    const statusFilter = query.status && query.status !== 'all' ? String(query.status).toUpperCase() : null;
 
     if (categoryFilter) {
       orders = orders.filter((o) => o.items.some((i) => i.category === categoryFilter));
+    }
+
+    // Apply matching date/order filters to payment transactions so KPIs stay consistent
+    if (query.from) {
+      transactions = transactions.filter((t) => String(t.createdAt) >= String(query.from));
+    }
+    if (query.to) {
+      const toBound = String(query.to).length === 10 ? `${query.to}T23:59:59.999Z` : String(query.to);
+      transactions = transactions.filter((t) => String(t.createdAt) <= toBound);
+    }
+    if (statusFilter || categoryFilter) {
+      const matchingOrderNumbers = new Set(orders.map((o) => o.orderNumber));
+      transactions = transactions.filter((t) => matchingOrderNumbers.has(t.orderNumber));
     }
 
     const activeOrders = orders.filter((o) => o.status !== 'CANCELLED');
@@ -88,14 +102,20 @@ export function createReportApp(options = {}) {
       }
     }
 
-    // Payment provider breakdown
+    // Payment provider breakdown (filtered consistently with report filters)
     const providerMap = new Map();
+    let txSucceededTotal = 0;
+    let txRefundedTotal = 0;
     for (const tx of transactions) {
-      const pEntry = providerMap.get(tx.provider) || { provider: tx.provider, total: 0, succeeded: 0, failed: 0, volumeEtb: 0 };
+      const pEntry = providerMap.get(tx.provider) || { provider: tx.provider, total: 0, succeeded: 0, failed: 0, refunded: 0, volumeEtb: 0 };
       pEntry.total += 1;
       if (tx.status === 'SUCCEEDED') {
         pEntry.succeeded += 1;
+        txSucceededTotal += 1;
         pEntry.volumeEtb = Number((pEntry.volumeEtb + Number(tx.amountEtb || 0)).toFixed(2));
+      } else if (tx.status === 'REFUNDED') {
+        pEntry.refunded += 1;
+        txRefundedTotal += 1;
       } else {
         pEntry.failed += 1;
       }
@@ -106,11 +126,24 @@ export function createReportApp(options = {}) {
       ...p,
       successRatePct: p.total ? Number(((p.succeeded / p.total) * 100).toFixed(1)) : 0,
     }));
+    const paymentSuccessRatePct = transactions.length
+      ? Number(((txSucceededTotal / transactions.length) * 100).toFixed(1))
+      : 0;
 
+    // Critical alert threshold (<=5) matches catalog-service stock.low event; <=10 is watch list
     const lowStockProducts = products
       .filter((p) => p.stock <= 10)
       .sort((a, b) => a.stock - b.stock)
-      .map((p) => ({ id: p.id, sku: p.sku, name: p.name, category: p.category, stock: p.stock, priceEtb: p.priceEtb }));
+      .map((p) => ({
+        id: p.id,
+        sku: p.sku,
+        name: p.name,
+        category: p.category,
+        stock: p.stock,
+        priceEtb: p.priceEtb,
+        severity: p.stock <= 5 ? 'critical' : 'watch',
+      }));
+    const criticalLowStockCount = lowStockProducts.filter((p) => p.severity === 'critical').length;
 
     return {
       generatedAt: new Date().toISOString(),
@@ -127,8 +160,11 @@ export function createReportApp(options = {}) {
         totalRevenueEtb,
         avgOrderValueEtb,
         totalUnitsSold,
-        paymentSuccessRatePct: paymentsRes.summary?.successRatePct ?? 0,
+        paymentAttempts: transactions.length,
+        paymentRefundedCount: txRefundedTotal,
+        paymentSuccessRatePct,
         lowStockCount: lowStockProducts.length,
+        criticalLowStockCount,
       },
       salesByProduct: Array.from(byProductMap.values()).sort((a, b) => b.revenueEtb - a.revenueEtb),
       salesByCategory: Array.from(byCategoryMap.values()).sort((a, b) => b.revenueEtb - a.revenueEtb),
@@ -366,6 +402,7 @@ export function createReportApp(options = {}) {
         'IPaymentLedger (payment-adapter)',
       ],
       reusedLibraries: ['shared/pdf-writer.js (PDF 1.4)', 'shared/xlsx-writer.js (OOXML + node:zlib)'],
+      contract: 'contracts/openapi.yaml#/paths/~1api~1reports~1sales',
     },
   });
 

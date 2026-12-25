@@ -3,9 +3,11 @@ info:
   title: AbyssiniaMart Domain Events (AsyncAPI Contract)
   version: 1.0.0
   description: |
-    Asynchronous event contract for loose coupling between AbyssiniaMart components
-    via the Event Bus mediator (port 3008). Producers emit domain events without
-    knowing which subscribers consume them.
+    Event contract for decoupled messaging between AbyssiniaMart components
+    via the HTTP Pub/Sub Event Bus mediator (port 3008). Producers emit domain
+    events without knowing which subscribers consume them. Note: in this academic
+    reference implementation, event-bus awaits webhook delivery (bounded timeout +
+    1 retry) so audit logs accurately capture delivery status.
 servers:
   eventBus:
     host: localhost:3008
@@ -28,6 +30,10 @@ channels:
     address: payment.failed
     messages:
       PaymentFailed: { $ref: '#/components/messages/PaymentEvent' }
+  paymentRefunded:
+    address: payment.refunded
+    messages:
+      PaymentRefunded: { $ref: '#/components/messages/PaymentEvent' }
   stockLow:
     address: stock.low
     messages:
@@ -39,76 +45,138 @@ channels:
 operations:
   publishOrderPlaced:
     action: send
-    channel: { $ref: '#/components/channels/orderPlaced' }
+    channel: { $ref: '#/channels/orderPlaced' }
   consumeOrderPlaced:
     action: receive
-    channel: { $ref: '#/components/channels/orderPlaced' }
+    channel: { $ref: '#/channels/orderPlaced' }
+  publishOrderStatusChanged:
+    action: send
+    channel: { $ref: '#/channels/orderStatusChanged' }
+  consumeOrderStatusChanged:
+    action: receive
+    channel: { $ref: '#/channels/orderStatusChanged' }
+  publishPaymentSucceeded:
+    action: send
+    channel: { $ref: '#/channels/paymentSucceeded' }
+  consumePaymentSucceeded:
+    action: receive
+    channel: { $ref: '#/channels/paymentSucceeded' }
+  publishPaymentFailed:
+    action: send
+    channel: { $ref: '#/channels/paymentFailed' }
+  consumePaymentFailed:
+    action: receive
+    channel: { $ref: '#/channels/paymentFailed' }
+  publishPaymentRefunded:
+    action: send
+    channel: { $ref: '#/channels/paymentRefunded' }
+  consumePaymentRefunded:
+    action: receive
+    channel: { $ref: '#/channels/paymentRefunded' }
+  publishStockLow:
+    action: send
+    channel: { $ref: '#/channels/stockLow' }
+  consumeStockLow:
+    action: receive
+    channel: { $ref: '#/channels/stockLow' }
+  publishUserRegistered:
+    action: send
+    channel: { $ref: '#/channels/userRegistered' }
+  consumeUserRegistered:
+    action: receive
+    channel: { $ref: '#/channels/userRegistered' }
 components:
-  channels:
-    orderPlaced: { $ref: '#/channels/orderPlaced' }
-  messages:
+  schemas:
     EventEnvelope:
-      payload:
-        type: object
-        required: [eventId, eventType, source, timestamp, correlationId, payload]
-        properties:
-          eventId: { type: string, format: uuid }
-          eventType: { type: string }
-          source: { type: string }
-          timestamp: { type: string, format: date-time }
-          correlationId: { type: string }
-          version: { type: string, default: '1.0' }
-          payload: { type: object }
+      type: object
+      required: [eventId, eventType, source, timestamp, correlationId, payload]
+      properties:
+        eventId: { type: string, format: uuid }
+        eventType: { type: string }
+        source: { type: string }
+        timestamp: { type: string, format: date-time }
+        correlationId: { type: string }
+        version: { type: string, default: '1.0' }
+        payload: { type: object }
+  messages:
     OrderPlacedEvent:
       summary: Emitted by order-service when a new order is persisted
       payload:
-        type: object
-        properties:
-          orderId: { type: string }
-          orderNumber: { type: string }
-          trackingCode: { type: string }
-          userId: { type: string }
-          customerEmail: { type: string }
-          totalEtb: { type: number }
-          itemCount: { type: integer }
+        allOf:
+          - { $ref: '#/components/schemas/EventEnvelope' }
+          - type: object
+            properties:
+              payload:
+                type: object
+                properties:
+                  orderId: { type: string }
+                  orderNumber: { type: string }
+                  trackingCode: { type: string }
+                  userId: { type: string }
+                  customerEmail: { type: string }
+                  totalEtb: { type: number }
+                  itemCount: { type: integer }
     OrderStatusChangedEvent:
       summary: Emitted by order-service when admin transitions order status
       payload:
-        type: object
-        properties:
-          orderId: { type: string }
-          orderNumber: { type: string }
-          userId: { type: string }
-          customerEmail: { type: string }
-          previousStatus: { type: string }
-          newStatus: { type: string }
-          note: { type: string }
+        allOf:
+          - { $ref: '#/components/schemas/EventEnvelope' }
+          - type: object
+            properties:
+              payload:
+                type: object
+                properties:
+                  orderId: { type: string }
+                  orderNumber: { type: string }
+                  trackingCode: { type: string }
+                  userId: { type: string }
+                  customerEmail: { type: string }
+                  previousStatus: { type: string }
+                  newStatus: { type: string }
+                  note: { type: string }
     PaymentEvent:
-      summary: Emitted by payment-adapter on sandbox charge completion
+      summary: Emitted by payment-adapter on sandbox charge or refund completion
       payload:
-        type: object
-        properties:
-          transactionId: { type: string }
-          reference: { type: string }
-          orderNumber: { type: string }
-          provider: { type: string }
-          amountEtb: { type: number }
-          status: { type: string, enum: [SUCCEEDED, FAILED] }
-          customerEmail: { type: string }
+        allOf:
+          - { $ref: '#/components/schemas/EventEnvelope' }
+          - type: object
+            properties:
+              payload:
+                type: object
+                properties:
+                  transactionId: { type: string }
+                  reference: { type: string }
+                  orderNumber: { type: string }
+                  provider: { type: string }
+                  amountEtb: { type: number }
+                  status: { type: string, enum: [SUCCEEDED, FAILED, REFUNDED] }
+                  userId: { type: ['string', 'null'] }
+                  customerEmail: { type: string }
+                  failureReason: { type: ['string', 'null'] }
     StockLowEvent:
-      summary: Emitted by catalog-service when product stock falls to 5 or below
+      summary: Emitted by catalog-service when product stock falls to 5 or below (critical threshold)
       payload:
-        type: object
-        properties:
-          productId: { type: string }
-          sku: { type: string }
-          name: { type: string }
-          remainingStock: { type: integer }
+        allOf:
+          - { $ref: '#/components/schemas/EventEnvelope' }
+          - type: object
+            properties:
+              payload:
+                type: object
+                properties:
+                  productId: { type: string }
+                  sku: { type: string }
+                  name: { type: string }
+                  remainingStock: { type: integer }
     UserRegisteredEvent:
       summary: Emitted by auth-service when a new customer signs up
       payload:
-        type: object
-        properties:
-          userId: { type: string }
-          email: { type: string }
-          fullName: { type: string }
+        allOf:
+          - { $ref: '#/components/schemas/EventEnvelope' }
+          - type: object
+            properties:
+              payload:
+                type: object
+                properties:
+                  userId: { type: string }
+                  email: { type: string }
+                  fullName: { type: string }

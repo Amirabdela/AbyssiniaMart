@@ -341,6 +341,7 @@ export function createCatalogApp(options = {}) {
     const existing = db.prepare('SELECT * FROM products WHERE id = ? AND active = 1').get(params.id);
     if (!existing) throw new HttpError(404, 'Product not found', 'NOT_FOUND');
 
+    const sku = body.sku !== undefined ? String(body.sku).trim() : existing.sku;
     const name = body.name !== undefined ? String(body.name).trim() : existing.name;
     const description = body.description !== undefined ? String(body.description).trim() : existing.description;
     const category = body.category !== undefined ? String(body.category).trim() : existing.category;
@@ -349,15 +350,22 @@ export function createCatalogApp(options = {}) {
     const imageUrl = body.imageUrl !== undefined ? String(body.imageUrl) : existing.image_url;
     const now = new Date().toISOString();
 
-    if (priceEtb < 0 || !Number.isInteger(stock) || stock < 0) {
-      throw new HttpError(400, 'priceEtb must be >= 0 and stock must be non-negative integer', 'VALIDATION_ERROR');
+    if (!sku || !name || !category || !Number.isFinite(priceEtb) || priceEtb < 0 || !Number.isInteger(stock) || stock < 0) {
+      throw new HttpError(400, 'Valid sku, name, category, finite priceEtb (>=0), and non-negative integer stock required', 'VALIDATION_ERROR');
     }
 
-    db.prepare(`
-      UPDATE products
-      SET name = ?, description = ?, category = ?, price_etb = ?, stock = ?, image_url = ?, updated_at = ?
-      WHERE id = ?
-    `).run(name, description, category, priceEtb, stock, imageUrl, now, params.id);
+    try {
+      db.prepare(`
+        UPDATE products
+        SET sku = ?, name = ?, description = ?, category = ?, price_etb = ?, stock = ?, image_url = ?, updated_at = ?
+        WHERE id = ?
+      `).run(sku, name, description, category, priceEtb, stock, imageUrl, now, params.id);
+    } catch (err) {
+      if (String(err.message).includes('UNIQUE')) {
+        throw new HttpError(409, `Product SKU ${sku} already exists`, 'DUPLICATE_SKU');
+      }
+      throw err;
+    }
 
     const updated = db.prepare('SELECT * FROM products WHERE id = ?').get(params.id);
     return { body: { product: mapProduct(updated) } };

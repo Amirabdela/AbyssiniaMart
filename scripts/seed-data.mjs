@@ -2,8 +2,8 @@ import { callService } from '../shared/service-client.js';
 
 /**
  * Deterministic Synthetic Data Seeder (NO real personal data!).
- * Seeds 6 synthetic Ethiopian customers, 60 historical orders over the last 45 days,
- * and matching sandbox payment transactions (including ~10% simulated failures).
+ * Seeds 6 synthetic Ethiopian customers, 58 historical orders over the last 45 days,
+ * and 65 matching sandbox payment transactions (including 7 simulated failures).
  */
 const AUTH_URL = process.env.AUTH_SERVICE_URL || 'http://localhost:3001';
 const CATALOG_URL = process.env.CATALOG_SERVICE_URL || 'http://localhost:3002';

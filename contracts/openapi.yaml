@@ -5,7 +5,9 @@ info:
   description: |
     Master REST interface contract for the SWEG5107 Software Component Design project
     (Addis Ababa Science and Technology University). Documents the provided interfaces
-    exposed through the API Gateway (port 3000) and routed to 8 independent backend components.
+    exposed through the API Gateway (port 3000) and routed to 8 independent backend components,
+    plus internal-only service-to-service endpoints (blocked from public gateway callers).
+    Every component also exposes `GET /health` and `GET /info` for liveness and interface metadata.
     **Sandbox Notice:** All payments and user records are synthetic/sandbox only.
 servers:
   - url: http://localhost:3000
@@ -29,12 +31,18 @@ tags:
     description: Sales analytics KPIs and PDF/Excel/CSV export (report-service, port 3007)
   - name: Events
     description: Lightweight Pub/Sub Event Bus (event-bus, port 3008)
+  - name: Internal
+    description: Service-to-service endpoints (require X-Internal-Key; seed/release/publish/consume blocked at gateway)
 components:
   securitySchemes:
     BearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+    InternalServiceKey:
+      type: apiKey
+      in: header
+      name: X-Internal-Key
   schemas:
     ErrorResponse:
       type: object
@@ -75,7 +83,7 @@ components:
         name: { type: string }
         priceEtb: { type: number }
         quantity: { type: integer }
-        lineTotal: { type: number }
+        lineTotalEtb: { type: number }
     Order:
       type: object
       properties:
@@ -108,6 +116,7 @@ components:
       required: [amountEtb, provider, customerEmail]
       properties:
         orderNumber: { type: string }
+        userId: { type: string }
         amountEtb: { type: number, minimum: 1 }
         currency: { type: string, default: ETB }
         provider: { type: string, enum: [chapa-sandbox, telebirr-sandbox, card-sandbox] }
@@ -121,11 +130,19 @@ components:
           properties:
             phone: { type: string }
             cardLast4: { type: string }
+    PaymentRefundRequest:
+      type: object
+      properties:
+        transactionId: { type: string }
+        reference: { type: string }
+        userId: { type: string }
+        reason: { type: string }
     Notification:
       type: object
       properties:
         id: { type: string }
         userId: { type: string }
+        recipient: { type: string }
         channel: { type: string, enum: [in_app, email, sms] }
         eventType: { type: string }
         title: { type: string }
@@ -136,10 +153,9 @@ paths:
   /api/system/status:
     get:
       tags: [Gateway]
-      summary: Aggregate health and component interface metadata across all services
+      summary: Aggregate health and component interface metadata across all 9 services
       responses:
-        '200':
-          description: Health and provided/required interfaces of all 9 components
+        '200': { description: Health and provided/required interfaces of all 9 components }
   /api/auth/register:
     post:
       tags: [Auth]
@@ -186,10 +202,18 @@ paths:
   /api/auth/users:
     get:
       tags: [Auth]
-      security: [{ BearerAuth: [] }]
-      summary: List all users (admin only)
+      security: [{ BearerAuth: [] }, { InternalServiceKey: [] }]
+      summary: List all users (admin or internal service)
       responses:
         '200': { description: Array of users }
+  /api/auth/seed-user:
+    post:
+      tags: [Internal]
+      security: [{ InternalServiceKey: [] }]
+      summary: Seed synthetic user account (internal only; blocked at public gateway)
+      responses:
+        '201': { description: Seeded user }
+        '403': { description: Blocked at public API gateway }
   /api/catalog/products:
     get:
       tags: [Catalog]
@@ -200,7 +224,7 @@ paths:
         - { name: minPrice, in: query, schema: { type: number } }
         - { name: maxPrice, in: query, schema: { type: number } }
         - { name: inStock, in: query, schema: { type: boolean } }
-        - { name: sort, in: query, schema: { type: string, enum: [featured, price_asc, price_desc, rating, newest] } }
+        - { name: sort, in: query, schema: { type: string, enum: [featured, price_asc, price_desc, rating, newest, stock_asc] } }
       responses:
         '200': { description: Filtered product list }
     post:
@@ -225,14 +249,15 @@ paths:
     put:
       tags: [Catalog]
       security: [{ BearerAuth: [] }]
-      summary: Update product (admin only)
+      summary: Update product including SKU, price, and stock (admin only)
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
       responses:
         '200': { description: Updated product }
+        '409': { description: Duplicate SKU }
     delete:
       tags: [Catalog]
       security: [{ BearerAuth: [] }]
-      summary: Delete product (admin only)
+      summary: Soft-delete/archive product (admin only)
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
       responses:
         '200': { description: Deleted product confirmation }
@@ -244,11 +269,20 @@ paths:
         '200': { description: Categories list }
   /api/catalog/inventory/reserve:
     post:
-      tags: [Catalog]
-      summary: Reserve stock atomically for checkout (internal service interface)
+      tags: [Catalog, Internal]
+      security: [{ InternalServiceKey: [] }, { BearerAuth: [] }]
+      summary: Reserve stock atomically for checkout (internal service or admin)
       responses:
         '200': { description: Stock reserved }
         '409': { description: Insufficient stock }
+  /api/catalog/inventory/release:
+    post:
+      tags: [Internal]
+      security: [{ InternalServiceKey: [] }]
+      summary: Compensating release of reserved stock (internal only; blocked at public gateway)
+      responses:
+        '200': { description: Stock released }
+        '403': { description: Blocked at public API gateway }
   /api/cart:
     get:
       tags: [Cart & Checkout]
@@ -288,17 +322,23 @@ paths:
     post:
       tags: [Cart & Checkout]
       security: [{ BearerAuth: [] }]
-      summary: Execute orchestrated checkout (reserve stock -> charge sandbox payment -> create order -> publish events)
+      summary: Execute orchestrated Checkout Saga (reserve stock -> charge sandbox payment -> create order -> emit events; compensates stock & refund on failure)
       responses:
         '201': { description: Order placed and payment confirmed }
         '402': { description: Sandbox payment declined (stock automatically released) }
   /api/orders:
     get:
       tags: [Orders]
-      security: [{ BearerAuth: [] }]
-      summary: List orders (customer sees own orders; admin sees all with filters)
+      security: [{ BearerAuth: [] }, { InternalServiceKey: [] }]
+      summary: List orders (customer sees own orders; admin/internal sees all with filters)
       responses:
         '200': { description: Orders array }
+    post:
+      tags: [Orders, Internal]
+      security: [{ InternalServiceKey: [] }, { BearerAuth: [] }]
+      summary: Create order record (internal cart-service or admin)
+      responses:
+        '201': { description: Created order }
   /api/orders/track/{trackingCode}:
     get:
       tags: [Orders]
@@ -307,14 +347,33 @@ paths:
       responses:
         '200': { description: Tracking timeline }
         '404': { description: Tracking code not found }
+  /api/orders/{id}:
+    get:
+      tags: [Orders]
+      security: [{ BearerAuth: [] }, { InternalServiceKey: [] }]
+      summary: Retrieve single order by ID or order number (owner, admin, or internal)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Order details }
+        '403': { description: Forbidden }
+        '404': { description: Order not found }
   /api/orders/{id}/status:
     patch:
       tags: [Orders]
       security: [{ BearerAuth: [] }]
-      summary: Transition order status according to state machine (admin only)
+      summary: Transition order status according to state machine (admin only; triggers release/refund on CANCELLED when downstream URLs configured)
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
       responses:
         '200': { description: Updated order with appended history entry }
+        '409': { description: Invalid status transition }
+  /api/orders/seed:
+    post:
+      tags: [Internal]
+      security: [{ InternalServiceKey: [] }]
+      summary: Seed synthetic orders (internal only; blocked at public gateway)
+      responses:
+        '201': { description: Orders seeded }
+        '403': { description: Blocked at public API gateway }
   /api/payments/providers:
     get:
       tags: [Payments]
@@ -323,29 +382,60 @@ paths:
         '200': { description: Providers array }
   /api/payments/charge:
     post:
-      tags: [Payments]
-      summary: Execute a sandbox payment transaction (idempotency supported via X-Idempotency-Key)
+      tags: [Payments, Internal]
+      security: [{ InternalServiceKey: [] }, { BearerAuth: [] }]
+      summary: Execute a sandbox payment transaction (internal/admin only; idempotent via X-Idempotency-Key)
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/PaymentChargeRequest' }
       responses:
+        '200': { description: Idempotent replay of existing transaction }
         '201': { description: Payment transaction recorded }
+        '401': { description: Missing auth or internal service key }
+  /api/payments/refund:
+    post:
+      tags: [Payments, Internal]
+      security: [{ InternalServiceKey: [] }, { BearerAuth: [] }]
+      summary: Compensating refund for a SUCCEEDED sandbox transaction (internal/admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentRefundRequest' }
+      responses:
+        '200': { description: Transaction refunded (or already refunded) }
+        '409': { description: Invalid transaction state }
   /api/payments/transactions:
     get:
       tags: [Payments]
-      security: [{ BearerAuth: [] }]
-      summary: List payment transactions (admin only)
+      security: [{ BearerAuth: [] }, { InternalServiceKey: [] }]
+      summary: List payment transactions (admin or internal service)
       responses:
-        '200': { description: Transactions array }
+        '200': { description: Transactions array and summary }
+  /api/payments/seed:
+    post:
+      tags: [Internal]
+      security: [{ InternalServiceKey: [] }]
+      summary: Seed synthetic payment transactions (internal only; blocked at public gateway)
+      responses:
+        '201': { description: Transactions seeded }
+        '403': { description: Blocked at public API gateway }
   /api/notifications:
     get:
       tags: [Notifications]
       security: [{ BearerAuth: [] }]
-      summary: List notifications for current user (or all simulated Email/SMS outbox for admin)
+      summary: List notifications for current user (or all simulated Email/SMS outbox for admin with scope=all)
       responses:
         '200': { description: Notifications list and unread count }
+  /api/notifications/send:
+    post:
+      tags: [Notifications, Internal]
+      security: [{ InternalServiceKey: [] }, { BearerAuth: [] }]
+      summary: Direct reusable notification send interface (internal/admin)
+      responses:
+        '201': { description: Notification queued }
   /api/notifications/{id}/read:
     patch:
       tags: [Notifications]
@@ -364,8 +454,8 @@ paths:
   /api/reports/sales:
     get:
       tags: [Reports]
-      security: [{ BearerAuth: [] }]
-      summary: Generate filtered sales report KPIs and breakdowns (admin only)
+      security: [{ BearerAuth: [] }, { InternalServiceKey: [] }]
+      summary: Generate filtered sales report KPIs and breakdowns (filters apply to both orders and payment transactions)
       parameters:
         - { name: from, in: query, schema: { type: string, format: date } }
         - { name: to, in: query, schema: { type: string, format: date } }
@@ -376,8 +466,8 @@ paths:
   /api/reports/export/pdf:
     get:
       tags: [Reports]
-      security: [{ BearerAuth: [] }]
-      summary: Export filtered sales report as binary PDF 1.4 document (admin only)
+      security: [{ BearerAuth: [] }, { InternalServiceKey: [] }]
+      summary: Export filtered sales report as binary PDF 1.4 document (admin or internal)
       responses:
         '200':
           description: PDF file download
@@ -387,8 +477,8 @@ paths:
   /api/reports/export/excel:
     get:
       tags: [Reports]
-      security: [{ BearerAuth: [] }]
-      summary: Export filtered sales report as multi-sheet Excel .xlsx workbook (admin only)
+      security: [{ BearerAuth: [] }, { InternalServiceKey: [] }]
+      summary: Export filtered sales report as multi-sheet Excel .xlsx workbook (admin or internal)
       responses:
         '200':
           description: XLSX workbook download
@@ -398,8 +488,8 @@ paths:
   /api/reports/export/csv:
     get:
       tags: [Reports]
-      security: [{ BearerAuth: [] }]
-      summary: Export filtered sales orders as CSV (admin only)
+      security: [{ BearerAuth: [] }, { InternalServiceKey: [] }]
+      summary: Export filtered sales orders as CSV (admin or internal)
       responses:
         '200':
           description: CSV download
@@ -413,3 +503,36 @@ paths:
       summary: View recent domain events published through the Event Bus (admin only)
       responses:
         '200': { description: Recent event log and subscriber delivery statuses }
+  /api/events/subscriptions:
+    get:
+      tags: [Events, Internal]
+      security: [{ InternalServiceKey: [] }, { BearerAuth: [] }]
+      summary: List registered event subscribers (admin or internal)
+      responses:
+        '200': { description: Subscriptions list }
+  /api/events/subscribe:
+    post:
+      tags: [Events, Internal]
+      security: [{ InternalServiceKey: [] }, { BearerAuth: [] }]
+      summary: Register or update webhook subscriber (admin or internal)
+      responses:
+        '201': { description: Subscription registered }
+  /api/events/publish:
+    post:
+      tags: [Internal]
+      security: [{ InternalServiceKey: [] }]
+      summary: Publish domain event to Event Bus (internal only; blocked at public gateway)
+      responses:
+        '202': { description: Event accepted and dispatched }
+        '403': { description: Blocked at public API gateway }
+  /events/consume:
+    post:
+      tags: [Internal]
+      servers:
+        - url: http://notification-service:3006
+          description: Direct internal webhook target on notification-service
+      security: [{ InternalServiceKey: [] }]
+      summary: Event Bus webhook consumer endpoint on notification-service (internal only; blocked at public gateway)
+      responses:
+        '202': { description: Event processed into notifications }
+        '401': { description: Missing internal key }

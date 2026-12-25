@@ -14,6 +14,11 @@ services:
       - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
     volumes:
       - events_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3008/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
       - abm-net
 
@@ -32,7 +37,13 @@ services:
     volumes:
       - auth_data:/data
     depends_on:
-      - event-bus
+      event-bus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
       - abm-net
 
@@ -51,26 +62,13 @@ services:
     volumes:
       - catalog_data:/data
     depends_on:
-      - event-bus
-    networks:
-      - abm-net
-
-  order-service:
-    build:
-      context: .
-      dockerfile: services/order-service/Dockerfile
-    container_name: abm-order-service
-    ports:
-      - "3004:3004"
-    environment:
-      - ORDER_PORT=3004
-      - JWT_SECRET=${JWT_SECRET:-dev-sandbox-secret-change-in-production-sweg5107}
-      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
-      - EVENT_BUS_URL=http://event-bus:3008
-    volumes:
-      - order_data:/data
-    depends_on:
-      - event-bus
+      event-bus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3002/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
       - abm-net
 
@@ -90,7 +88,44 @@ services:
     volumes:
       - payment_data:/data
     depends_on:
-      - event-bus
+      event-bus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3005/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - abm-net
+
+  order-service:
+    build:
+      context: .
+      dockerfile: services/order-service/Dockerfile
+    container_name: abm-order-service
+    ports:
+      - "3004:3004"
+    environment:
+      - ORDER_PORT=3004
+      - JWT_SECRET=${JWT_SECRET:-dev-sandbox-secret-change-in-production-sweg5107}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
+      - EVENT_BUS_URL=http://event-bus:3008
+      - CATALOG_SERVICE_URL=http://catalog-service:3002
+      - PAYMENT_SERVICE_URL=http://payment-adapter:3005
+    volumes:
+      - order_data:/data
+    depends_on:
+      event-bus:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+      payment-adapter:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3004/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
       - abm-net
 
@@ -107,6 +142,11 @@ services:
       - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
     volumes:
       - notification_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3006/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
       - abm-net
 
@@ -127,9 +167,17 @@ services:
     volumes:
       - cart_data:/data
     depends_on:
-      - catalog-service
-      - order-service
-      - payment-adapter
+      catalog-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      payment-adapter:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3003/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
       - abm-net
 
@@ -148,9 +196,17 @@ services:
       - ORDER_SERVICE_URL=http://order-service:3004
       - PAYMENT_SERVICE_URL=http://payment-adapter:3005
     depends_on:
-      - catalog-service
-      - order-service
-      - payment-adapter
+      catalog-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      payment-adapter:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3007/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
       - abm-net
 
@@ -172,14 +228,54 @@ services:
       - REPORT_SERVICE_URL=http://report-service:3007
       - EVENT_BUS_URL=http://event-bus:3008
     depends_on:
-      - auth-service
-      - catalog-service
-      - cart-service
-      - order-service
-      - payment-adapter
-      - notification-service
-      - report-service
-      - event-bus
+      auth-service:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+      cart-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      payment-adapter:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+      report-service:
+        condition: service_healthy
+      event-bus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - abm-net
+
+  # One-shot idempotent synthetic data seeder (exits 0 after seeding)
+  seeder:
+    image: node:22-alpine
+    container_name: abm-seeder
+    working_dir: /app
+    volumes:
+      - .:/app:ro
+    environment:
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-internal-service-token-sweg5107}
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - CATALOG_SERVICE_URL=http://catalog-service:3002
+      - ORDER_SERVICE_URL=http://order-service:3004
+      - PAYMENT_SERVICE_URL=http://payment-adapter:3005
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      payment-adapter:
+        condition: service_healthy
+    command: ["node", "--no-warnings", "scripts/seed-data.mjs"]
+    restart: "no"
     networks:
       - abm-net
 

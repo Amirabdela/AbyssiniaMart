@@ -890,8 +890,14 @@ async function renderAdminOverview(container) {
   Object.entries(state.reportFilters).forEach(([k, v]) => {
     if (v && v !== 'all') q.set(k, v);
   });
-  const res = await api(`/api/reports/sales?${q.toString()}`);
+  const [res, catRes] = await Promise.all([
+    api(`/api/reports/sales?${q.toString()}`),
+    api('/api/catalog/categories').catch(() => ({ categories: [] })),
+  ]);
   const r = res.report;
+  const categoryNames = (catRes.categories || []).map((c) => c.category);
+  const categoriesList = categoryNames.length ? categoryNames : ['Coffee & Spices', 'Electronics', 'Fashion', 'Home & Living', 'Books'];
+  state.categories = catRes.categories || state.categories;
 
   container.innerHTML = `
     <div class="filter-bar">
@@ -906,7 +912,7 @@ async function renderAdminOverview(container) {
       <div style="min-width:155px"><small style="color:var(--muted)">Category</small>
         <select onchange="state.reportFilters.category=this.value;renderAdminTab()">
           <option value="all">All Categories</option>
-          ${['Coffee & Spices', 'Electronics', 'Fashion', 'Home & Living', 'Books'].map((c) => `<option value="${c}" ${state.reportFilters.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+          ${categoriesList.map((c) => `<option value="${esc(c)}" ${state.reportFilters.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
         </select>
       </div>
       <button class="btn btn-secondary btn-sm" style="margin-top:16px" onclick="state.reportFilters={from:'',to:'',status:'all',category:'all'};renderAdminTab()">Reset</button>
@@ -987,8 +993,13 @@ async function transitionOrder(orderId, nextStatus) {
 }
 
 async function renderAdminCatalog(container) {
-  const res = await api('/api/catalog/products');
+  const [res, catRes] = await Promise.all([
+    api('/api/catalog/products'),
+    api('/api/catalog/categories').catch(() => ({ categories: [] })),
+  ]);
   const products = res.products || [];
+  state.products = products;
+  if ((catRes.categories || []).length) state.categories = catRes.categories;
   container.innerHTML = `
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -1007,7 +1018,7 @@ async function renderAdminCatalog(container) {
                 <td>${fmtEtb(p.priceEtb)}</td>
                 <td><span class="status-pill ${p.stock <= 5 ? 'status-FAILED' : 'status-DELIVERED'}">${p.stock}</span></td>
                 <td>
-                  <button class="btn btn-secondary btn-sm" onclick='openProductEditModal(${JSON.stringify(p).replace(/'/g, "&#39;")})'>Edit</button>
+                  <button class="btn btn-secondary btn-sm" onclick="openProductEditModal('${esc(p.id)}')">Edit</button>
                   <button class="btn btn-danger btn-sm" onclick="deleteProduct('${esc(p.id)}')">Delete</button>
                 </td>
               </tr>
@@ -1019,8 +1030,12 @@ async function renderAdminCatalog(container) {
   `;
 }
 
-function openProductEditModal(product = null) {
+function openProductEditModal(productId = null) {
+  const product = productId ? state.products.find((p) => p.id === productId) || null : null;
   const isEdit = Boolean(product);
+  const dynamicCats = (state.categories || []).map((c) => c.category);
+  const defaultCats = ['Coffee & Spices', 'Electronics', 'Fashion', 'Home & Living', 'Books'];
+  const catOptions = Array.from(new Set([...defaultCats, ...dynamicCats, ...(product?.category ? [product.category] : [])]));
   openModal(
     isEdit ? 'Edit Product' : 'Create New Product',
     `
@@ -1029,7 +1044,7 @@ function openProductEditModal(product = null) {
           <label class="field"><span>SKU</span><input name="sku" required value="${esc(product?.sku || '')}" placeholder="COF-NEW-100" /></label>
           <label class="field"><span>Category</span>
             <select name="category">
-              ${['Coffee & Spices', 'Electronics', 'Fashion', 'Home & Living', 'Books'].map((c) => `<option ${product?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              ${catOptions.map((c) => `<option ${product?.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
             </select>
           </label>
         </div>

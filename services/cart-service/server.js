@@ -178,8 +178,8 @@ export function createCartApp(options = {}) {
     });
     const reservedItems = reserveRes.reserved;
     const totals = calculateTotals(reservedItems);
-    const seq = Math.floor(10000 + Math.random() * 89999);
-    const orderNumber = `ABM-2026-${seq}`;
+    // Collision-safe order number using random 3-byte hex suffix
+    const orderNumber = `ABM-2026-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
     const idempotencyKey = headers['x-idempotency-key'] || `chk-${user.sub}-${crypto.randomUUID().slice(0, 8)}`;
 
     // Step 2: Charge sandbox payment via payment-adapter
@@ -191,6 +191,7 @@ export function createCartApp(options = {}) {
           orderNumber,
           amountEtb: totals.totalEtb,
           provider,
+          userId: user.sub,
           customerEmail: user.email,
           simulateOutcome,
           paymentDetails,
@@ -250,12 +251,25 @@ export function createCartApp(options = {}) {
       });
       order = orderRes.order;
     } catch (err) {
-      await callService(catalogUrl, '/catalog/inventory/release', {
-        method: 'POST',
-        body: { items: rows.map((r) => ({ productId: r.product_id, quantity: r.quantity })) },
-        correlationId,
-        internal: true,
-      }).catch(() => {});
+      // Full Saga compensation: refund succeeded payment AND release reserved stock
+      await Promise.allSettled([
+        callService(paymentUrl, '/payments/refund', {
+          method: 'POST',
+          body: {
+            transactionId: paymentTx.id,
+            userId: user.sub,
+            reason: `Automatic Saga refund: order creation failed (${err.message})`,
+          },
+          correlationId,
+          internal: true,
+        }),
+        callService(catalogUrl, '/catalog/inventory/release', {
+          method: 'POST',
+          body: { items: rows.map((r) => ({ productId: r.product_id, quantity: r.quantity })) },
+          correlationId,
+          internal: true,
+        }),
+      ]);
       throw err;
     }
 
@@ -285,10 +299,11 @@ export function createCartApp(options = {}) {
       ],
       requiredInterfaces: [
         'IProductCatalog & IInventoryReserve (catalog-service)',
-        'IPaymentCharge (payment-adapter)',
+        'IPaymentCharge & IPaymentRefund (payment-adapter)',
         'IOrderCreate (order-service)',
       ],
       compositionStyle: 'Sequential Orchestration with Saga Compensation',
+      contract: 'contracts/openapi.yaml#/paths/~1api~1cart',
       database: 'SQLite (cart.db)',
     },
   });
